@@ -1,0 +1,9 @@
+*.py
+*.py[cod]
+*.db
+requirements.txt
+__pycache__/
+supabase/
+README.md
+.gitignore
+.vercelignore
