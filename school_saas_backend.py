@@ -45,6 +45,13 @@ app.config.update(
 app.config["JSON_SORT_KEYS"] = False
 
 
+@app.after_request
+def prevent_api_response_caching(response):
+    if request.path.startswith("/api/"):
+        response.headers["Cache-Control"] = "no-store"
+    return response
+
+
 class PostgresCursor:
     def __init__(self, cursor, lastrowid=None):
         self._cursor = cursor

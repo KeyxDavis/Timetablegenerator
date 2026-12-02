@@ -1,0 +1,12 @@
+[build]
+  publish = "."
+
+[[redirects]]
+  from = "/api/*"
+  to = "https://YOUR-APP-NAME.azurewebsites.net/api/:splat"
+  status = 200
+
+[[redirects]]
+  from = "/builder"
+  to = "/index.html"
+  status = 200

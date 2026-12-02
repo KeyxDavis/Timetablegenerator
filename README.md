@@ -71,6 +71,23 @@ Keep the app to one instance while using SQLite, confirm persistent storage is e
 
 The Flask backend also exposes tenant-aware APIs for schools, classes, teachers, subjects, school settings, and timetable versions. `GET /api/health` reports server/database availability.
 
+### Deploying the frontend to Netlify
+
+Netlify serves the static frontend; it does not run this Flask application. Host the Flask API on a Python web host such as Azure App Service and use Supabase PostgreSQL for shared production data. The browser continues to call same-origin `/api/...` URLs; Netlify proxies those requests to Flask, preserving the existing session-cookie flow without enabling cross-origin credentials.
+
+1. In Supabase, run [`supabase/migrations/20261116170000_timetable_app_schema.sql`](./supabase/migrations/20261116170000_timetable_app_schema.sql) in the SQL Editor.
+2. Deploy the Flask backend to a Linux Azure App Service using the startup command below. In App Service settings, set `DATABASE_URL` to the Supabase PostgreSQL connection string, `SECRET_KEY` to a long random value, `FLASK_ENV=production`, `SESSION_COOKIE_SECURE=true`, and `BUILDER_ADMIN_EMAIL` / `BUILDER_ADMIN_PASSWORD`. Keep these values in the host's environment settings, never in Git.
+
+   ```bash
+   gunicorn --bind=0.0.0.0 --workers=1 wsgi:app
+   ```
+
+3. Before deploying to Netlify, replace `YOUR-APP-NAME` in [`netlify.toml`](./netlify.toml) with the Azure App Service hostname (without a trailing slash). The `/api/*` rewrite proxies API requests; `/builder` serves the frontend route.
+4. Import this repository into Netlify and select the `netlify-publish` branch. Set the publish directory to the repository root (`.`) and leave the build command empty.
+5. Verify `https://<your-netlify-site>/api/health` returns `status: ok` and `database: Supabase PostgreSQL`. Then test school sign-in, builder sign-in, and data changes.
+
+API responses include `Cache-Control: no-store` so personalized school and builder data is not cached by the proxy. The Netlify API target is a public hostname, not a secret; database credentials and signing keys belong only in Azure App Service settings.
+
 ### Deploying from GitHub to Vercel with Supabase
 
 Vercel runs Flask as a Python Function, so the existing `wsgi.py` is the app entry point. Production data must use Supabase PostgreSQL; Vercel's function filesystem is not persistent, so do not deploy with the local SQLite database.
