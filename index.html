@@ -568,6 +568,15 @@
                 gap: 15px;
                 text-align: center;
             }
+
+            .account-actions {
+                justify-content: center;
+                flex-wrap: wrap;
+            }
+
+            .header-time {
+                text-align: center;
+            }
             
             .dashboard {
                 grid-template-columns: 1fr;
@@ -1005,13 +1014,6 @@
             font-size: 0.9rem;
         }
 
-        .access-switch {
-            margin-top: 18px;
-            text-align: center;
-            font-size: 0.9rem;
-        }
-
-        .access-switch button,
         .text-button {
             padding: 0;
             border: 0;
@@ -1027,7 +1029,7 @@
             height: 44px;
             margin-right: 14px;
             border: 1px solid var(--border-color);
-            border-radius: 8px;
+            border-radius: 50%;
             object-fit: contain;
         }
 
@@ -1035,6 +1037,89 @@
             display: flex;
             align-items: center;
             gap: 10px;
+        }
+
+        .header-time {
+            display: grid;
+            gap: 2px;
+            min-width: 118px;
+            color: #17314b;
+            text-align: right;
+            line-height: 1.2;
+        }
+
+        .header-time strong {
+            font-size: 1.05rem;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .header-time span {
+            color: var(--gray);
+            font-size: 0.8rem;
+        }
+
+        .app-navigation {
+            margin-top: 16px;
+            overflow-x: auto;
+        }
+
+        .app-navigation-inner {
+            display: flex;
+            gap: 4px;
+            min-width: max-content;
+        }
+
+        .app-navigation button {
+            min-height: 48px;
+            padding: 10px 18px;
+            border: 0;
+            border-radius: 12px;
+            background: transparent;
+            color: #587087;
+            font: 500 1rem 'Poppins', sans-serif;
+            cursor: pointer;
+        }
+
+        .app-navigation button:hover,
+        .app-navigation button.active {
+            background: #0798d1;
+            color: #fff;
+        }
+
+        .school-logo[hidden] {
+            display: none;
+        }
+
+        .school-logo:not([hidden]) + .logo-icon {
+            display: none;
+        }
+
+        .global-activities-heading {
+            margin: 28px 0 10px;
+            color: var(--dark);
+        }
+
+        .builder-payment-form {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            align-items: end;
+            gap: 12px;
+            padding: 18px;
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            background: #fff;
+        }
+
+        .builder-payment-form .form-group {
+            margin-bottom: 0;
+        }
+
+        .whatsapp-payment-button {
+            display: block;
+            margin: 12px auto 0;
+            color: #167746;
+            font-size: 0.85rem;
+            text-align: center;
         }
 
         .account-email {
@@ -1442,6 +1527,129 @@
             backdrop-filter: blur(12px);
         }
 
+        .welcome-screen {
+            overflow: hidden;
+            background: #dcebd4;
+            color: #23443a;
+        }
+
+        .welcome-hero,
+        .welcome-story {
+            position: relative;
+            display: grid;
+            min-height: 100vh;
+            min-height: 100svh;
+            place-items: center;
+            overflow: hidden;
+            isolation: isolate;
+            padding: 28px;
+        }
+
+        .welcome-hero .campus-world,
+        .welcome-story .campus-world {
+            position: absolute;
+            z-index: -2;
+            inset: 0;
+            height: auto;
+            border: 0;
+            border-radius: 0;
+            box-shadow: none;
+        }
+
+        .welcome-hero::after,
+        .welcome-story::after {
+            position: absolute;
+            z-index: -1;
+            inset: 0;
+            background: linear-gradient(90deg, rgba(20, 54, 46, 0.48), rgba(20, 54, 46, 0.08) 75%);
+            content: "";
+        }
+
+        .welcome-card {
+            width: min(100%, 560px);
+            padding: clamp(28px, 5vw, 52px);
+            border: 1px solid rgba(255, 255, 255, 0.78);
+            border-radius: 22px;
+            background: rgba(251, 252, 245, 0.8);
+            box-shadow: 0 24px 70px rgba(32, 61, 43, 0.28);
+            text-align: center;
+            backdrop-filter: blur(12px);
+        }
+
+        .welcome-card h1,
+        .welcome-story-card h2 {
+            margin-bottom: 12px;
+            font-family: 'Poppins', sans-serif;
+            line-height: 1.15;
+        }
+
+        .welcome-card h1 {
+            font-size: clamp(2.2rem, 6vw, 4rem);
+        }
+
+        .welcome-card > p:not(.workflow-kicker) {
+            margin-bottom: 22px;
+            color: #526a5c;
+        }
+
+        .welcome-enter-button {
+            min-width: 190px;
+            padding: 15px 34px;
+            border-radius: 999px;
+            font-size: 1.2rem;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+        }
+
+        .welcome-plan-note {
+            margin: 18px 0 0 !important;
+            color: #526a5c;
+            font-size: 0.88rem;
+        }
+
+        .welcome-device-note {
+            margin: 8px 0 0 !important;
+            color: #66776c;
+            font-size: 0.78rem;
+        }
+
+        .welcome-message {
+            min-height: 1.5em;
+            margin: 12px 0 0 !important;
+            color: #a93226;
+            font-size: 0.9rem;
+        }
+
+        .welcome-story {
+            background: linear-gradient(140deg, #dcebd4, #eff1d9);
+        }
+
+        .welcome-story::after {
+            background: linear-gradient(0deg, rgba(20, 54, 46, 0.46), rgba(20, 54, 46, 0.08));
+        }
+
+        .welcome-story-card {
+            width: min(100%, 650px);
+            padding: clamp(26px, 5vw, 46px);
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            border-radius: 18px;
+            background: rgba(251, 252, 245, 0.93);
+            box-shadow: var(--shadow-lg);
+            text-align: center;
+        }
+
+        .welcome-story-card h2 {
+            font-size: clamp(1.8rem, 4vw, 2.8rem);
+        }
+
+        .welcome-story-card p {
+            color: #526a5c;
+        }
+
+        .admin-back-button {
+            margin-top: 16px;
+        }
+
         .workflow-step,
         .support-actions {
             background-color: #fbfcf7;
@@ -1603,6 +1811,10 @@
             grid-template-columns: minmax(120px, 1fr) minmax(120px, 1fr) auto;
             align-items: end;
             gap: 10px;
+        }
+
+        #assessmentDatesEditor .schedule-break-row {
+            grid-template-columns: repeat(3, minmax(120px, 1fr)) auto;
         }
 
         .class-arm-row p {
@@ -1806,6 +2018,10 @@
                 grid-template-columns: repeat(2, minmax(0, 1fr));
             }
 
+            #assessmentDatesEditor .schedule-break-row {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
             .workflow-step {
                 min-height: 200px;
             }
@@ -1822,6 +2038,10 @@
         @media (max-width: 576px) {
             .workflow-steps,
             .schedule-form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            #assessmentDatesEditor .schedule-break-row {
                 grid-template-columns: 1fr;
             }
 
@@ -1887,6 +2107,93 @@
             }
         }
 
+        .billing-screen {
+            align-items: flex-start;
+            overflow-y: auto;
+            padding: 32px 16px;
+        }
+
+        .billing-card {
+            width: min(100%, 720px);
+        }
+
+        .demo-card {
+            width: min(100%, 760px);
+        }
+
+        .billing-card .billing-lead {
+            color: var(--gray);
+            margin-bottom: 20px;
+        }
+
+        .billing-options {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+            gap: 16px;
+            margin: 20px 0;
+        }
+
+        .billing-option {
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 20px;
+        }
+
+        .billing-option h2 {
+            font-size: 1.15rem;
+        }
+
+        .billing-price {
+            color: var(--dark);
+            font: 700 2rem 'Poppins', sans-serif;
+            margin: 10px 0 2px;
+        }
+
+        .billing-local-price {
+            color: var(--gray);
+            min-height: 24px;
+        }
+
+        .billing-option .btn {
+            margin-top: 16px;
+            width: 100%;
+        }
+
+        .billing-note,
+        .billing-status {
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+
+        .billing-status {
+            min-height: 24px;
+            margin: 12px 0;
+        }
+
+        .builder-school-list {
+            display: grid;
+            gap: 12px;
+        }
+
+        .builder-school-row {
+            align-items: center;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            justify-content: space-between;
+            padding: 14px 0;
+        }
+
+        .builder-school-row:last-child {
+            border-bottom: 0;
+        }
+
+        .builder-school-meta {
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+
         @media (max-width: 576px) {
             .workflow-steps {
                 grid-template-columns: 1fr;
@@ -1894,6 +2201,10 @@
 
             .schedule-form-grid {
                 grid-template-columns: 1fr;
+            }
+
+            .billing-screen {
+                padding: 16px 10px;
             }
         }
     </style>
@@ -1984,15 +2295,68 @@
             <span class="pupil-leg pupil-leg-left"></span><span class="pupil-leg pupil-leg-right"></span>
         </div>
     </template>
-    <section id="authScreen" class="access-screen" aria-labelledby="authTitle">
+    <main id="welcomeScreen" class="welcome-screen">
+        <section class="welcome-hero" aria-labelledby="welcomeLandingTitle">
+            <div class="campus-world" role="img" aria-label="An illustrated school campus. Pupils walk while the page is scrolling and pause when it stops.">
+                <svg class="campus-art" viewBox="0 0 1200 380" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#campusIllustration" /></svg>
+                <div class="campus-pupils" aria-hidden="true"></div>
+            </div>
+            <div class="welcome-card">
+                <p class="workflow-kicker">SCHOOL TIMETABLE GENERATOR</p>
+                <h1 id="welcomeLandingTitle">A better school day starts here.</h1>
+                <p>Set up your school once, then build clear, balanced timetables for every class.</p>
+                <button class="btn btn-primary welcome-enter-button" id="enterAppButton" type="button">Enter</button>
+                <button class="btn btn-secondary" id="viewDemoButton" type="button">View demo timetable</button>
+                <p class="welcome-plan-note">An active subscription unlocks the full timetable app and assistant.</p>
+                <p class="welcome-device-note">This login-free school account is saved to this browser. Clearing site data can reset access.</p>
+                <p class="welcome-message" id="welcomeMessage" role="status" aria-live="polite"></p>
+            </div>
+        </section>
+        <section class="welcome-story" aria-labelledby="welcomeStoryTitle">
+            <div class="campus-world" aria-hidden="true">
+                <svg class="campus-art" viewBox="0 0 1200 380" preserveAspectRatio="xMidYMid slice"><use href="#campusIllustration" /></svg>
+                <div class="campus-pupils"></div>
+            </div>
+            <div class="welcome-story-card">
+                <p class="workflow-kicker">MADE FOR YOUR SCHOOL</p>
+                <h2 id="welcomeStoryTitle">More time for teaching. Less time untangling schedules.</h2>
+                <p>Set your school's name and logo, prepare classes and subjects, and create a timetable that fits your school day.</p>
+            </div>
+        </section>
+    </main>
+    <section id="demoScreen" class="access-screen" aria-labelledby="demoTitle" hidden>
+        <div class="access-card demo-card">
+            <p class="workflow-kicker">DEMO PREVIEW · SAMPLE DATA</p>
+            <h1 id="demoTitle">See a sample timetable</h1>
+            <p>This fixed sample is for preview only. Demo access does not include timetable generation, quality settings, or the AI Assistant.</p>
+            <div class="table-container">
+                <table class="table">
+                    <thead>
+                        <tr><th>Time</th><th>Period</th><th>Subject</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>08:00–08:40</td><td>1st Period</td><td>Mathematics</td></tr>
+                        <tr><td>08:40–09:20</td><td>2nd Period</td><td>English</td></tr>
+                        <tr><td>09:20–09:35</td><td>Short Break</td><td>Break</td></tr>
+                        <tr><td>09:35–10:15</td><td>3rd Period</td><td>Basic Science</td></tr>
+                        <tr><td>10:15–10:55</td><td>4th Period</td><td>Social Studies</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <p class="billing-status">Subscribe to build and customize your school's full timetable, use double periods, and access the assistant.</p>
+            <button class="btn btn-primary" id="demoChoosePlanButton" type="button">Choose a subscription</button>
+            <button class="text-button" id="demoBackButton" type="button">Back</button>
+        </div>
+    </section>
+    <section id="authScreen" class="access-screen" aria-labelledby="authTitle" hidden>
         <div class="campus-world campus-world-auth" aria-hidden="true">
             <svg class="campus-art" viewBox="0 0 1200 380" preserveAspectRatio="xMidYMid slice"><use href="#campusIllustration" /></svg>
             <div class="campus-pupils"></div>
         </div>
         <div class="access-card">
-            <p class="workflow-kicker">SCHOOL TIMETABLE GENERATOR</p>
-            <h1 id="authTitle">Sign in to continue</h1>
-            <p id="authDescription">Sign in to manage your school's timetable.</p>
+            <p class="workflow-kicker">PRIVATE BUILDER ACCESS</p>
+            <h1 id="authTitle">Builder sign in</h1>
+            <p id="authDescription">Sign in to review school accounts and manage access.</p>
             <form id="authForm">
                 <div class="form-group">
                     <label class="form-label" for="authEmail">Email address</label>
@@ -2000,13 +2364,51 @@
                 </div>
                 <div class="form-group">
                     <label class="form-label" for="authPassword">Password</label>
-                    <input class="form-control" id="authPassword" type="password" autocomplete="current-password" minlength="8" required>
+                    <input class="form-control" id="authPassword" type="password" autocomplete="current-password" required>
                 </div>
                 <p class="access-message" id="authMessage" role="status" aria-live="polite"></p>
                 <button class="btn btn-primary" id="authSubmit" type="submit">Sign in</button>
-                <button class="btn btn-secondary" id="demoModeButton" type="button" style="margin-top: 12px; width: 100%;">Continue in demo mode</button>
             </form>
-            <p class="access-switch" id="authSwitch">New here? <button type="button" id="authModeToggle">Create an account</button></p>
+            <button class="text-button admin-back-button" id="backToWelcome" type="button">Back to school entry</button>
+        </div>
+    </section>
+
+    <section id="subscriptionScreen" class="access-screen billing-screen" aria-labelledby="subscriptionTitle" hidden>
+        <div class="access-card billing-card">
+            <p class="workflow-kicker">SCHOOL SUBSCRIPTION</p>
+            <h1 id="subscriptionTitle">Choose your plan</h1>
+            <p class="billing-lead">Request monthly or yearly access for your school. The app builder will review your request and confirm payment separately.</p>
+            <div class="billing-options">
+                <article class="billing-option">
+                    <h2>Monthly</h2>
+                    <p class="billing-price">$2 <span style="font-size: 1rem; font-weight: 400;">/ month</span></p>
+                    <p class="billing-local-price" id="monthlyLocalPrice">Select a country on the Dashboard to see an estimated local amount.</p>
+                    <button class="btn btn-primary checkout-button" type="button" data-billing-cycle="monthly">Choose monthly</button>
+                    <button class="text-button whatsapp-payment-button" type="button" data-billing-cycle="monthly">Pay via transfer / WhatsApp us</button>
+                </article>
+                <article class="billing-option">
+                    <h2>Yearly</h2>
+                    <p class="billing-price">$20 <span style="font-size: 1rem; font-weight: 400;">/ year</span></p>
+                    <p class="billing-local-price" id="yearlyLocalPrice">Select a country on the Dashboard to see an estimated local amount.</p>
+                    <button class="btn btn-primary checkout-button" type="button" data-billing-cycle="yearly">Choose yearly</button>
+                    <button class="text-button whatsapp-payment-button" type="button" data-billing-cycle="yearly">Pay via transfer / WhatsApp us</button>
+                </article>
+            </div>
+            <p class="billing-note" id="localPriceNote">Local amounts are estimates using fixed exchange rates. The builder confirms the final transfer amount; no payment is taken in the app.</p>
+            <p class="billing-status" id="subscriptionMessage" role="status" aria-live="polite"></p>
+            <button class="btn btn-secondary" id="checkSubscriptionButton" type="button">Check subscription status</button>
+            <button class="text-button" id="subscriptionDemoButton" type="button">View the sample demo</button>
+            <button class="text-button" id="subscriptionSignOut" type="button">Sign out</button>
+        </div>
+    </section>
+
+    <section id="schoolBlockedScreen" class="access-screen" aria-labelledby="schoolBlockedTitle" hidden>
+        <div class="access-card">
+            <p class="workflow-kicker">SCHOOL ACCESS</p>
+            <h1 id="schoolBlockedTitle">Access is currently unavailable</h1>
+            <p>This school’s access has been paused. Please contact the app builder to discuss restoring access.</p>
+            <a class="btn btn-primary" href="mailto:davidadebowe15@gmail.com">Contact the app builder</a>
+            <button class="text-button" id="blockedSignOut" type="button">Sign out</button>
         </div>
     </section>
 
@@ -2042,7 +2444,7 @@
     <header class="header">
         <div class="container header-content">
             <div class="logo">
-                <img id="schoolLogo" class="school-logo" alt="">
+                <img id="schoolLogo" class="school-logo" alt="" hidden>
                 <div class="logo-icon" aria-hidden="true">🏫</div>
                 <div class="logo-text">
                     <h1 id="schoolName">School Timetable Generator</h1>
@@ -2051,10 +2453,25 @@
             </div>
             <div class="account-actions">
                 <span class="account-email" id="accountEmail"></span>
+                <div class="header-time" aria-live="off">
+                    <strong id="countryClock">--:--:--</strong>
+                    <span id="countryClockLabel">Local time</span>
+                </div>
+                <button class="btn btn-info" id="viewSubscriptionButton" type="button">Subscription</button>
                 <button class="btn btn-info" id="editSchoolProfile" type="button">School profile</button>
                 <button class="btn btn-danger" id="signOutButton" type="button">Sign out</button>
             </div>
         </div>
+        <nav class="app-navigation" aria-label="Main navigation">
+            <div class="container app-navigation-inner">
+                <button type="button" data-app-nav="dashboard" class="active">Dashboard</button>
+                <button type="button" data-app-nav="generate">Timetables</button>
+                <button type="button" data-app-nav="reports">Reports</button>
+                <button type="button" data-app-nav="records">My Records</button>
+                <button type="button" data-app-nav="assistant">AI Assistant</button>
+                <button type="button" data-app-nav="builders" id="builderDashboardButton" hidden>Builders View</button>
+            </div>
+        </nav>
     </header>
 
     <!-- Status Bar -->
@@ -2062,6 +2479,29 @@
         <div class="container">
             <span id="statusText" role="status" aria-live="polite">Ready to build a timetable</span>
             <span id="currentDate"></span>
+        </div>
+    </div>
+
+    <div id="assessmentScopeModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="assessmentScopeTitle">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="assessmentScopeTitle">Choose classes</h3>
+                <button class="modal-close" type="button" aria-label="Close class selection" onclick="closeModal('assessmentScopeModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p class="form-text">Choose the classes that will take this assessment.</p>
+                <div class="workflow-steps">
+                    <button class="btn btn-primary assessment-scope-button" type="button" data-scope="single">Selected class</button>
+                    <button class="btn btn-primary assessment-scope-button" type="button" data-scope="primary">Primary section</button>
+                    <button class="btn btn-primary assessment-scope-button" type="button" data-scope="junior">Junior secondary</button>
+                    <button class="btn btn-primary assessment-scope-button" type="button" data-scope="senior">Senior secondary</button>
+                    <button class="btn btn-primary assessment-scope-button" type="button" data-scope="secondary">All secondary</button>
+                    <button class="btn btn-primary assessment-scope-button" type="button" data-scope="all">Everyone</button>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-danger" type="button" onclick="closeModal('assessmentScopeModal')">Cancel</button>
+            </div>
         </div>
     </div>
 
@@ -2080,7 +2520,81 @@
                     <div class="campus-caption" aria-hidden="true"><i class="fas fa-sun"></i> A brighter school day starts here</div>
                 </div>
             </section>
-            <section class="workflow" aria-labelledby="workflowTitle">
+            <section id="accountSubscriptionPanel" class="card" hidden aria-labelledby="accountSubscriptionTitle">
+                <div class="card-header">
+                    <h2 id="accountSubscriptionTitle">Your subscription</h2>
+                    <button class="btn btn-secondary" id="closeSubscriptionPanel" type="button">Close</button>
+                </div>
+                <div class="card-body">
+                    <p id="activeSubscriptionSummary">Loading subscription details…</p>
+                    <div class="billing-options">
+                        <article class="billing-option">
+                            <h3>Monthly · $2 / month</h3>
+                            <p class="billing-local-price" id="accountMonthlyLocalPrice">Select a country on the Dashboard to see an estimated local amount.</p>
+                            <button class="btn btn-primary checkout-button" type="button" data-billing-cycle="monthly">Request monthly plan</button>
+                            <button class="text-button whatsapp-payment-button" type="button" data-billing-cycle="monthly">Can’t pay online? Pay via transfer / WhatsApp us</button>
+                        </article>
+                        <article class="billing-option">
+                            <h3>Yearly · $20 / year</h3>
+                            <p class="billing-local-price" id="accountYearlyLocalPrice">Select a country on the Dashboard to see an estimated local amount.</p>
+                            <button class="btn btn-primary checkout-button" type="button" data-billing-cycle="yearly">Request yearly plan</button>
+                            <button class="text-button whatsapp-payment-button" type="button" data-billing-cycle="yearly">Can’t pay online? Pay via transfer / WhatsApp us</button>
+                        </article>
+                    </div>
+                    <p class="billing-note">Local amounts are estimates using fixed exchange rates. Payments are handled separately from the app, and the builder confirms the final transfer amount.</p>
+                    <p class="billing-status" id="accountSubscriptionMessage" role="status" aria-live="polite"></p>
+                </div>
+            </section>
+            <section id="builderDashboardPanel" class="card" hidden aria-labelledby="builderDashboardTitle">
+                <div class="card-header">
+                    <h2 id="builderDashboardTitle">Builders View</h2>
+                    <button class="btn btn-secondary" id="refreshBuilderSchools" type="button">Refresh</button>
+                </div>
+                <div class="card-body">
+                    <p class="billing-status" id="builderDashboardMessage" role="status" aria-live="polite"></p>
+                    <p class="billing-note">Blocking stops this school account. Because school entry is anonymous, clearing browser data can create a new account.</p>
+                    <h3 class="global-activities-heading">Schools using the app</h3>
+                    <div class="builder-school-list" id="builderSchoolList"></div>
+                    <h3 class="global-activities-heading">Recent global activities</h3>
+                    <p class="billing-status" id="globalActivitiesMessage" role="status" aria-live="polite"></p>
+                    <div class="builder-school-list" id="globalActivityList"></div>
+                    <h3 class="global-activities-heading">Record a payment received</h3>
+                    <p class="billing-note">Record payments received outside the app. These totals only include entries you record here; no payment is processed by this page.</p>
+                    <form id="builderPaymentForm" class="builder-payment-form">
+                        <div class="form-group">
+                            <label class="form-label" for="paymentSchool">School</label>
+                            <select class="form-control" id="paymentSchool" required>
+                                <option value="">Select a school</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="paymentAmount">Amount received</label>
+                            <input class="form-control" id="paymentAmount" type="number" min="0.01" step="0.01" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="paymentCurrency">Currency</label>
+                            <select class="form-control" id="paymentCurrency" required>
+                                <option value="USD">USD</option>
+                                <option value="NGN">NGN</option>
+                                <option value="GHS">GHS</option>
+                                <option value="KES">KES</option>
+                                <option value="ZAR">ZAR</option>
+                                <option value="GBP">GBP</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="paymentNote">Note (optional)</label>
+                            <input class="form-control" id="paymentNote" type="text" maxlength="240" autocomplete="off">
+                        </div>
+                        <button class="btn btn-primary" id="recordPaymentButton" type="submit">Record payment</button>
+                    </form>
+                    <p class="billing-status" id="paymentMessage" role="status" aria-live="polite"></p>
+                    <div class="builder-school-list" id="builderPaymentSummary"></div>
+                    <h3 class="global-activities-heading">Payments received</h3>
+                    <div class="builder-school-list" id="builderPaymentList"></div>
+                </div>
+            </section>
+            <section class="workflow" id="dashboardPanel" aria-labelledby="workflowTitle">
                 <div class="workflow-heading">
                     <div>
                         <p class="workflow-kicker">GET STARTED</p>
@@ -2160,6 +2674,36 @@
                 </div>
             </section>
 
+            <section class="workflow" aria-labelledby="assessmentWorkflowTitle">
+                <div class="workflow-heading">
+                    <div>
+                        <p class="workflow-kicker">ASSESSMENT PLANNING</p>
+                        <h2 id="assessmentWorkflowTitle">Set exams</h2>
+                        <p>Create separate exam or test timetables with their own dates and session times.</p>
+                    </div>
+                </div>
+                <div class="workflow-steps">
+                    <article class="workflow-step">
+                        <div class="step-topline">
+                            <span class="step-number">1</span>
+                            <span class="step-state">Exam timetable</span>
+                        </div>
+                        <h3>Exams</h3>
+                        <p>Schedule one exam session per selected date for a class, section, or the whole school.</p>
+                        <button class="btn btn-primary assessment-type-button" type="button" data-assessment-type="exams">Set exams</button>
+                    </article>
+                    <article class="workflow-step">
+                        <div class="step-topline">
+                            <span class="step-number">2</span>
+                            <span class="step-state">Test timetable</span>
+                        </div>
+                        <h3>Test</h3>
+                        <p>Schedule one test session per selected date for a class, section, or the whole school.</p>
+                        <button class="btn btn-primary assessment-type-button" type="button" data-assessment-type="test">Set test</button>
+                    </article>
+                </div>
+            </section>
+
             <div class="support-actions" aria-label="Additional timetable actions">
                 <strong>More actions</strong>
                 <button class="btn btn-primary" type="button" onclick="openScheduleSettings()"><i class="fas fa-clock"></i> Set school hours</button>
@@ -2190,7 +2734,7 @@
             <!-- Generated Timetable Preview -->
             <div class="card" id="timetablePreview" style="display: none;">
                 <div class="card-header">
-                    <h2><i class="fas fa-calendar-day"></i> Timetable Preview</h2>
+                    <h2 id="timetablePreviewTitle"><i class="fas fa-calendar-day"></i> Timetable Preview</h2>
                     <button class="btn btn-secondary" onclick="viewTimetable()">View Full Timetable</button>
                 </div>
                 <div class="card-body">
@@ -2293,7 +2837,7 @@
     <div id="generateModal" class="modal">
         <div class="modal-content">
             <div class="modal-header">
-                <h3><i class="fas fa-calendar-alt"></i> Generate Timetable</h3>
+                <h3 id="generateModalTitle"><i class="fas fa-calendar-alt"></i> Generate Timetable</h3>
                 <button class="modal-close" onclick="closeModal('generateModal')">&times;</button>
             </div>
             <div class="modal-body">
@@ -2315,6 +2859,18 @@
                         <label class="day-option"><input type="checkbox" name="scheduleDay" value="Friday" checked> Friday</label>
                     </div>
                     <small class="form-text">Select at least one day. Each selected day must have its own saved school hours.</small>
+                </fieldset>
+                <fieldset id="doublePeriodFieldset" class="form-group" style="border: 0;" hidden>
+                    <legend class="form-label">Double periods</legend>
+                    <label class="form-label" for="doublePeriodMaxPerDay">Maximum double periods per class, per day</label>
+                    <input class="form-control" id="doublePeriodMaxPerDay" type="number" min="0" max="10" step="1" value="2" required>
+                    <small class="form-text">Selected subjects are rotated across teaching days and placed in adjacent periods. A break will never split a pair.</small>
+                </fieldset>
+                <fieldset id="assessmentDatesFieldset" class="form-group" style="border: 0;" hidden>
+                    <legend class="form-label" id="assessmentDatesTitle">Exam dates and times</legend>
+                    <p class="form-text">Add each calendar date and its single exam session. All selected classes take their assigned subject at the same time on that date.</p>
+                    <div id="assessmentDatesEditor" class="schedule-break-rows"></div>
+                    <button class="btn btn-info" id="addAssessmentDateButton" type="button">Add exam date</button>
                 </fieldset>
             </div>
             <div class="modal-footer">
@@ -2359,7 +2915,7 @@
     <div id="viewTimetableModal" class="modal">
         <div class="modal-content">
             <div class="modal-header" style="background-color: var(--common);">
-                <h3><i class="fas fa-calendar-day"></i> School Timetable with DAILY SUBJECT VARIATION</h3>
+                <h3 id="viewTimetableTitle"><i class="fas fa-calendar-day"></i> School Timetable with DAILY SUBJECT VARIATION</h3>
                 <button class="modal-close" onclick="closeModal('viewTimetableModal')">&times;</button>
             </div>
             <div class="modal-body">
@@ -2467,8 +3023,6 @@
     </div>
 
     <!-- JavaScript -->
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script src="supabase-config.js"></script>
     <script>
         // Application state
         const appState = {
@@ -2483,21 +3037,34 @@
             country: '',
             timetableCountry: '',
             generationScope: '',
+            scheduleType: 'timetable',
             timetableMode: '',
             classArmCounts: {},
             preparedClassNames: [],
+            assessmentDates: [],
+            doublePeriodSubjects: {},
+            doublePeriodMaxPerDay: 2,
             scheduleSettings: null
         };
 
-        let supabaseClient = null;
         let activeSession = null;
         let activeUser = null;
         let activeSchoolProfile = null;
-        let authMode = 'signin';
         let authRouteVersion = 0;
         let logoPreviewUrl = null;
+        let activeSubscription = null;
+        let schoolAccessTimer = null;
+        let countryClockTimer = null;
+        let builderLoadInProgress = false;
 
         const SCHEDULE_DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
+        const SUBSCRIPTION_CURRENCY_ESTIMATES = {
+            Nigeria: { rate: 1350.46, increment: 100, symbol: '₦', fractionDigits: 0 },
+            Ghana: { rate: 11.7163, increment: 1, symbol: 'GH₵', fractionDigits: 0 },
+            Kenya: { rate: 130.04, increment: 10, symbol: 'KSh ', fractionDigits: 0 },
+            'South Africa': { rate: 16.7356, increment: 1, symbol: 'R', fractionDigits: 0 },
+            'United Kingdom': { rate: 0.75515, increment: 0.01, symbol: '£', fractionDigits: 2 },
+        };
 
         function normalizeScheduleSettings(settings) {
             if (!settings || typeof settings !== 'object' || Array.isArray(settings)) {
@@ -2755,6 +3322,7 @@
         }
 
         function openScheduleSettings(preferredDay) {
+            if (!requireActiveSubscription('school schedule settings')) return;
             const daySchedules = appState.scheduleSettings?.daySchedules || {};
             const selectedDay = SCHEDULE_DAYS.includes(preferredDay)
                 ? preferredDay
@@ -2869,6 +3437,7 @@
         }
 
         function toggleAssistant(forceOpen) {
+            if (!requireActiveSubscription('the AI Assistant')) return;
             const widget = document.getElementById('assistantWidget');
             const isOpen = typeof forceOpen === 'boolean'
                 ? forceOpen
@@ -2880,12 +3449,14 @@
 
         function handleAssistantSubmit(event) {
             event.preventDefault();
+            if (!requireActiveSubscription('the AI Assistant')) return;
             const input = document.getElementById('assistantInput');
             sendAssistantMessage(input.value);
             input.value = '';
         }
 
         function sendAssistantMessage(message) {
+            if (!requireActiveSubscription('the AI Assistant')) return;
             const question = String(message || '').trim();
             if (!question) return;
             appendAssistantMessage(question, true);
@@ -2959,6 +3530,7 @@
             
             // Set up event listeners
             document.getElementById('schoolCountry').addEventListener('change', updateCountrySelection);
+            document.getElementById('schoolCountry').addEventListener('change', updateCountryClock);
             document.getElementById('gradeLevel').addEventListener('change', updateClassSelection);
             document.getElementById('prepareClassButton').addEventListener('click', () => {
                 openGenerationModal('single');
@@ -2966,19 +3538,46 @@
             document.querySelectorAll('.section-prepare-button').forEach(button => {
                 button.addEventListener('click', () => openGenerationModal(button.dataset.scope));
             });
+            document.querySelectorAll('.assessment-type-button').forEach(button => {
+                button.addEventListener('click', () => startAssessmentSetup(button.dataset.assessmentType));
+            });
+            document.querySelectorAll('.assessment-scope-button').forEach(button => {
+                button.addEventListener('click', () => {
+                    closeModal('assessmentScopeModal');
+                    openGenerationModal(button.dataset.scope, appState.scheduleType);
+                });
+            });
+            document.getElementById('addAssessmentDateButton').addEventListener('click', () => addAssessmentDateRow());
+            document.getElementById('assessmentDatesEditor').addEventListener('input', () => {
+                appState.assessmentDates = getAssessmentDatesFromForm();
+            });
             document.getElementById('classSubjectsEditor').addEventListener('input', event => {
                 const input = event.target;
                 if (input.matches('[data-class-subjects]')) {
                     appState.classSubjects[input.dataset.classSubjects] = input.value;
+                    renderDoublePeriodOptions(input.dataset.classSubjects, parseSubjectList(input.value));
                 }
+            });
+            document.getElementById('classSubjectsEditor').addEventListener('change', event => {
+                if (!event.target.matches('[data-double-period-subject]')) return;
+                const container = event.target.closest('[data-double-period-options]');
+                const className = container.dataset.className;
+                appState.doublePeriodSubjects[className] = Array.from(
+                    container.querySelectorAll('[data-double-period-subject]:checked'),
+                    input => input.value
+                );
             });
 
             document.getElementById('authForm').addEventListener('submit', handleAuthSubmit);
-            document.getElementById('authModeToggle').addEventListener('click', toggleAuthMode);
-            document.getElementById('demoModeButton').addEventListener('click', async () => {
-                localStorage.setItem('schoolTimetableDemoMode', 'true');
-                startDemoMode();
+            document.getElementById('backToWelcome').addEventListener('click', () => showWelcomeScreen());
+            document.getElementById('enterAppButton').addEventListener('click', handleEnter);
+            document.getElementById('viewDemoButton').addEventListener('click', showDemoScreen);
+            document.getElementById('demoBackButton').addEventListener('click', () => {
+                if (activeUser && !hasActiveSubscription()) showSubscriptionScreen();
+                else showWelcomeScreen();
             });
+            document.getElementById('demoChoosePlanButton').addEventListener('click', handleEnter);
+            document.getElementById('subscriptionDemoButton').addEventListener('click', showDemoScreen);
             document.getElementById('schoolProfileForm').addEventListener('submit', saveSchoolProfile);
             document.getElementById('schoolLogoInput').addEventListener('change', previewSchoolLogo);
             document.getElementById('cancelSchoolSetup').addEventListener('click', cancelSchoolSetup);
@@ -2986,6 +3585,26 @@
                 showSchoolSetup(activeSchoolProfile);
             });
             document.getElementById('signOutButton').addEventListener('click', signOut);
+            document.getElementById('subscriptionSignOut').addEventListener('click', signOut);
+            document.getElementById('blockedSignOut').addEventListener('click', signOut);
+            document.querySelectorAll('.checkout-button').forEach(button => {
+                button.addEventListener('click', () => startCheckout(button.dataset.billingCycle));
+            });
+            document.querySelectorAll('.whatsapp-payment-button').forEach(button => {
+                button.addEventListener('click', () => startWhatsAppPayment(button.dataset.billingCycle, button));
+            });
+            document.getElementById('checkSubscriptionButton').addEventListener('click', checkSubscriptionStatus);
+            document.getElementById('viewSubscriptionButton').addEventListener('click', showAccountSubscription);
+            document.getElementById('closeSubscriptionPanel').addEventListener('click', () => {
+                document.getElementById('accountSubscriptionPanel').hidden = true;
+            });
+            document.getElementById('refreshBuilderSchools').addEventListener('click', loadBuilderSchools);
+            document.getElementById('builderPaymentForm').addEventListener('submit', recordPaymentFromForm);
+            document.querySelectorAll('[data-app-nav]').forEach(button => {
+                button.addEventListener('click', () => navigateAppSection(button.dataset.appNav, button));
+            });
+            updateCountryClock();
+            countryClockTimer = window.setInterval(updateCountryClock, 1000);
             document.getElementById('assistantForm').addEventListener('submit', handleAssistantSubmit);
             document.querySelectorAll('[data-assistant-prompt]').forEach(button => {
                 button.addEventListener('click', () => {
@@ -3037,150 +3656,762 @@
             }, { passive: true });
         }
 
-        function startDemoMode() {
-            const demoUser = { id: 'demo-user', email: 'demo@school.local' };
-            activeSession = { user: demoUser };
-            activeUser = demoUser;
-            activeSchoolProfile = {
-                id: demoUser.id,
-                school_name: 'Demo School',
-                school_logo_path: '',
-                school_logo_url: ''
-            };
+        function getAuthenticationErrorMessage(error) {
+            if (window.location.protocol === 'file:') {
+                return 'Open the app through the Flask server with py school_saas_backend.py, then visit http://127.0.0.1:5000.';
+            }
 
-            document.getElementById('authScreen').hidden = true;
-            document.getElementById('schoolSetupScreen').hidden = true;
-            document.getElementById('application').hidden = false;
-            document.getElementById('schoolName').textContent = 'Demo School';
-            document.getElementById('accountEmail').textContent = demoUser.email;
-            document.title = 'Demo School | School Timetable Generator';
-            document.getElementById('schoolLogo').hidden = true;
+            if (error?.name === 'TypeError' || /failed to fetch|networkerror|load failed/i.test(error?.message || '')) {
+                return 'Cannot reach the timetable server. Start it with py school_saas_backend.py and reload this page.';
+            }
 
-            resetTimetableState();
-            loadSavedData();
-            updateSettingsDisplay();
-            updateWorkflow();
+            return error?.message || 'The timetable server could not complete the request.';
+        }
+
+        async function callApi(path, { method = 'GET', body } = {}) {
+            const response = await fetch(path, {
+                method,
+                credentials: 'same-origin',
+                headers: body === undefined ? {} : { 'Content-Type': 'application/json' },
+                ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+            });
+            if (!response.headers.get('content-type')?.includes('application/json')) {
+                throw new Error(
+                    `The server returned a non-JSON response (HTTP ${response.status}). ` +
+                    'Start the app with py time_table_generator.py and open the URL it prints.'
+                );
+            }
+            let result;
+            try {
+                result = await response.json();
+            } catch (error) {
+                throw new Error('The timetable server returned an invalid response.');
+            }
+            if (!response.ok) {
+                const requestError = new Error(result.error || 'The request could not be completed.');
+                requestError.status = response.status;
+                requestError.blocked = result.blocked === true;
+                requestError.subscriptionRequired = result.subscription_required === true;
+                throw requestError;
+            }
+            return result;
         }
 
         async function initializeAuthentication() {
-            if (window.location.search.includes('demo=1') || localStorage.getItem('schoolTimetableDemoMode') === 'true') {
-                startDemoMode();
+            if (window.location.protocol === 'file:') {
+                document.getElementById('welcomeMessage').textContent = getAuthenticationErrorMessage({ name: 'TypeError' });
                 return;
             }
-
-            const config = window.SUPABASE_CONFIG;
-            if (!window.supabase || typeof window.supabase.createClient !== 'function') {
-                document.getElementById('authMessage').textContent = 'The authentication library could not be loaded. Check your internet connection and reload.';
-                return;
-            }
-            if (!config || !config.url || !config.anonKey
-                || config.url.includes('YOUR_PROJECT_ID')
-                || config.anonKey.includes('YOUR_SUPABASE_PUBLISHABLE_KEY')) {
-                document.getElementById('authMessage').textContent = 'Add your Supabase project URL and publishable key to supabase-config.js to enable sign-in.';
-                return;
-            }
-
-            supabaseClient = window.supabase.createClient(config.url, config.anonKey);
-            supabaseClient.auth.onAuthStateChange((event, session) => {
-                if (event === 'INITIAL_SESSION' || event === 'SIGNED_IN' || event === 'SIGNED_OUT' || event === 'USER_UPDATED') {
-                    queueMicrotask(() => routeAuthentication(session));
-                }
-            });
-
             try {
-                const { data, error } = await supabaseClient.auth.getSession();
-                if (error) {
-                    document.getElementById('authMessage').textContent = `Unable to check your sign-in status: ${error.message}`;
+                const result = await callApi('/api/auth/session');
+                const isBuilderRoute = window.location.pathname.replace(/\/+$/, '') === '/builder';
+                if (isBuilderRoute && result.user?.role !== 'builder') {
+                    showAdminSignIn();
                     return;
                 }
-                await routeAuthentication(data.session);
+                if (result.authenticated) {
+                    await routeAuthentication(result);
+                } else if (isBuilderRoute) {
+                    showAdminSignIn();
+                } else {
+                    await routeAuthentication(null);
+                }
             } catch (error) {
-                console.error('Unable to initialize authentication:', error);
-                document.getElementById('authMessage').textContent = 'Unable to connect to the sign-in service. Check your connection and reload.';
+                console.error('Unable to check the school session:', error);
+                if (error.blocked) {
+                    if (window.location.pathname.replace(/\/+$/, '') === '/builder') {
+                        showAdminSignIn();
+                    } else {
+                        await routeAuthentication({ blocked: true });
+                    }
+                    return;
+                }
+                document.getElementById('welcomeMessage').textContent = getAuthenticationErrorMessage(error);
+            }
+        }
+
+        function showWelcomeScreen(message = '') {
+            document.getElementById('welcomeScreen').hidden = false;
+            document.getElementById('welcomeMessage').textContent = message;
+            document.getElementById('demoScreen').hidden = true;
+            document.getElementById('authScreen').hidden = true;
+            document.getElementById('schoolSetupScreen').hidden = true;
+            document.getElementById('subscriptionScreen').hidden = true;
+            document.getElementById('schoolBlockedScreen').hidden = true;
+            document.getElementById('application').hidden = true;
+        }
+
+        function showDemoScreen() {
+            document.getElementById('welcomeScreen').hidden = true;
+            document.getElementById('demoScreen').hidden = false;
+            document.getElementById('authScreen').hidden = true;
+            document.getElementById('schoolSetupScreen').hidden = true;
+            document.getElementById('subscriptionScreen').hidden = true;
+            document.getElementById('schoolBlockedScreen').hidden = true;
+            document.getElementById('application').hidden = true;
+        }
+
+        function showAdminSignIn() {
+            document.getElementById('welcomeScreen').hidden = true;
+            document.getElementById('demoScreen').hidden = true;
+            document.getElementById('authScreen').hidden = false;
+            document.getElementById('authMessage').textContent = '';
+        }
+
+        async function handleEnter(event) {
+            const button = event.currentTarget;
+            const originalText = button.textContent;
+            const message = document.getElementById('welcomeMessage');
+            message.textContent = '';
+
+            if (activeSession) {
+                await routeAuthentication(activeSession);
+                return;
+            }
+
+            button.disabled = true;
+            button.textContent = 'Please wait…';
+            try {
+                const result = await callApi('/api/auth/anonymous', { method: 'POST' });
+                await routeAuthentication(result);
+            } catch (error) {
+                console.error('Unable to create a school session:', error);
+                if (error.blocked) {
+                    await routeAuthentication({ blocked: true });
+                } else {
+                    message.textContent = getAuthenticationErrorMessage(error);
+                }
+            } finally {
+                button.disabled = false;
+                button.textContent = originalText;
             }
         }
 
         async function routeAuthentication(session) {
+            if (schoolAccessTimer) {
+                window.clearInterval(schoolAccessTimer);
+                schoolAccessTimer = null;
+            }
             const routeVersion = ++authRouteVersion;
             activeSession = session;
             activeUser = session?.user || null;
 
-            if (!activeUser) {
-                activeSchoolProfile = null;
-                document.getElementById('application').hidden = true;
-                document.getElementById('schoolSetupScreen').hidden = true;
-                document.getElementById('authScreen').hidden = false;
-                return;
-            }
-
+            document.getElementById('welcomeScreen').hidden = Boolean(activeUser || session?.blocked);
+            document.getElementById('demoScreen').hidden = true;
             document.getElementById('authScreen').hidden = true;
             document.getElementById('schoolSetupScreen').hidden = true;
+            document.getElementById('subscriptionScreen').hidden = true;
+            document.getElementById('schoolBlockedScreen').hidden = true;
             document.getElementById('application').hidden = true;
 
-            let profileResult;
-            try {
-                profileResult = await supabaseClient
-                    .from('profiles')
-                    .select('id, school_name, school_logo_path')
-                    .eq('id', activeUser.id)
-                    .maybeSingle();
-            } catch (error) {
-                if (routeVersion !== authRouteVersion) return;
-                console.error('Unable to reach the school profile service:', error);
-                document.getElementById('authScreen').hidden = false;
-                document.getElementById('authMessage').textContent = 'Unable to reach the school profile service. Check your connection and try again.';
+            if (session?.blocked) {
+                activeSchoolProfile = null;
+                activeSubscription = null;
+                document.getElementById('schoolBlockedScreen').hidden = false;
                 return;
             }
-            const { data: profile, error } = profileResult;
-
-            if (routeVersion !== authRouteVersion) return;
-            if (error) {
-                console.error('Unable to load school profile:', error);
-                document.getElementById('authScreen').hidden = false;
-                document.getElementById('authMessage').textContent = `Unable to load your school profile: ${error.message}`;
+            if (!activeUser) {
+                activeSchoolProfile = null;
+                activeSubscription = null;
+                showWelcomeScreen();
                 return;
             }
 
+            document.getElementById('accountSubscriptionPanel').hidden = true;
+            document.getElementById('builderDashboardPanel').hidden = true;
+            document.querySelectorAll('[data-app-nav]').forEach(button => {
+                const isBuilderNav = button.dataset.appNav === 'builders';
+                button.hidden = activeUser.role === 'builder' ? !isBuilderNav : isBuilderNav;
+                button.classList.toggle('active', isBuilderNav && activeUser.role === 'builder');
+            });
+            document.querySelectorAll('.main-content .container > *').forEach(section => {
+                if (activeUser.role === 'builder') {
+                    section.hidden = section.id !== 'builderDashboardPanel';
+                } else {
+                    section.hidden = section.id === 'builderDashboardPanel'
+                        || section.id === 'accountSubscriptionPanel';
+                }
+            });
+            document.querySelector('.footer').hidden = activeUser.role === 'builder';
+            document.getElementById('assistantWidget').hidden = activeUser.role === 'builder';
+
+            if (activeUser.role === 'builder') {
+                activeSchoolProfile = null;
+                activeSubscription = null;
+                document.getElementById('schoolName').textContent = 'Builder dashboard';
+                document.title = 'Builders View | School Timetable Generator';
+                document.getElementById('accountEmail').textContent = activeUser.email;
+                document.getElementById('schoolLogo').hidden = true;
+                document.querySelector('.logo-icon').style.display = '';
+                document.querySelector('.app-navigation').hidden = false;
+                document.getElementById('countryClockLabel').textContent = 'Builder local time';
+                document.getElementById('viewSubscriptionButton').hidden = true;
+                document.getElementById('editSchoolProfile').hidden = true;
+                document.getElementById('builderDashboardButton').hidden = false;
+                document.querySelector('.hero-banner').hidden = true;
+                document.getElementById('dashboardPanel').hidden = true;
+                document.getElementById('application').hidden = false;
+                document.getElementById('builderDashboardPanel').hidden = false;
+                await loadBuilderSchools();
+                return;
+            }
+
+            const profile = session.school;
+            if (!profile) {
+                showWelcomeScreen('The server did not return this school profile. Reload and try again.');
+                return;
+            }
             activeSchoolProfile = profile;
-            if (!profile?.school_name || !profile?.school_logo_path) {
-                showSchoolSetup(profile);
+            activeSubscription = session.subscription || null;
+            if (!hasActiveSubscription()) {
+                showSubscriptionScreen();
                 return;
             }
-
-            let logoResult;
-            try {
-                logoResult = await supabaseClient.storage
-                    .from('school-logos')
-                    .createSignedUrl(profile.school_logo_path, 3600);
-            } catch (error) {
-                if (routeVersion !== authRouteVersion) return;
-                console.error('Unable to reach school-logo storage:', error);
-                showSchoolSetup({ ...profile, logoUnavailable: true }, 'Unable to reach school-logo storage. Upload the logo again when your connection is available.');
-                return;
-            }
-            const { data: logo, error: logoError } = logoResult;
-
-            if (routeVersion !== authRouteVersion) return;
-            if (logoError) {
-                console.error('Unable to load school logo:', logoError);
-                showSchoolSetup({ ...profile, logoUnavailable: true }, `Unable to load the saved logo: ${logoError.message}. Upload the logo again to continue.`);
-                return;
-            }
-
-            activeSchoolProfile = { ...profile, school_logo_url: logo.signedUrl };
-            document.getElementById('schoolName').textContent = profile.school_name;
-            document.title = `${profile.school_name} | School Timetable Generator`;
+            const schoolName = profile.setup_complete === 1 && profile.school_name
+                ? profile.school_name
+                : 'Your school';
+            document.getElementById('schoolName').textContent = schoolName;
+            document.title = `${schoolName} | School Timetable Generator`;
             const schoolLogo = document.getElementById('schoolLogo');
-            schoolLogo.src = logo.signedUrl;
-            schoolLogo.alt = `${profile.school_name} logo`;
-            schoolLogo.hidden = false;
-            document.getElementById('accountEmail').textContent = activeUser.email || '';
+            schoolLogo.hidden = !profile.logo_url;
+            if (profile.logo_url) {
+                schoolLogo.src = profile.logo_url;
+                schoolLogo.alt = `${schoolName} logo`;
+            }
+            document.querySelector('.logo-icon').style.display = profile.logo_url ? 'none' : '';
+            document.querySelector('.app-navigation').hidden = false;
+            document.querySelector('.hero-banner').hidden = false;
+            document.getElementById('dashboardPanel').hidden = false;
+            document.getElementById('accountEmail').textContent = 'School account';
+            document.getElementById('viewSubscriptionButton').hidden = false;
+            document.getElementById('editSchoolProfile').hidden = false;
+            document.getElementById('builderDashboardButton').hidden = true;
+            if (routeVersion !== authRouteVersion) return;
             document.getElementById('application').hidden = false;
 
             resetTimetableState();
             loadSavedData();
+            updateCountryClock();
             updateSettingsDisplay();
             updateWorkflow();
+            if (profile.setup_complete !== 1 || !profile.school_name || !profile.logo_url) {
+                updateStatus('You are in the app. Add your school name and logo from School profile when you are ready.');
+            }
+            monitorSchoolAccess();
+        }
+
+        function monitorSchoolAccess() {
+            if (schoolAccessTimer) window.clearInterval(schoolAccessTimer);
+            schoolAccessTimer = window.setInterval(async () => {
+                if (!activeUser) return;
+                const userId = activeUser.id;
+                const session = activeSession;
+                try {
+                    const result = await callApi('/api/auth/session');
+                    if (activeUser?.id !== userId || activeSession !== session) return;
+                    if (!result.authenticated) await routeAuthentication(null);
+                    else if (activeUser.role !== 'builder' && result.subscription?.status !== 'active') {
+                        await routeAuthentication(result);
+                    } else {
+                        activeSession = result;
+                        activeSubscription = result.subscription || null;
+                    }
+                } catch (error) {
+                    if (error.blocked) {
+                        await routeAuthentication({ blocked: true });
+                        return;
+                    }
+                    console.error('Unable to refresh school access status:', error);
+                    if (activeUser?.id === userId && activeSession === session) {
+                        updateStatus('School access could not be rechecked. Check the server connection.');
+                    }
+                }
+            }, 60000);
+        }
+
+        async function loadActiveSubscription() {
+            const result = await callApi('/api/auth/session');
+            activeSubscription = result.subscription || null;
+            activeSession = result;
+            return activeSubscription;
+        }
+
+        function showSubscriptionScreen() {
+            document.getElementById('welcomeScreen').hidden = true;
+            document.getElementById('demoScreen').hidden = true;
+            document.getElementById('application').hidden = true;
+            document.getElementById('authScreen').hidden = true;
+            document.getElementById('schoolSetupScreen').hidden = true;
+            document.getElementById('schoolBlockedScreen').hidden = true;
+            document.getElementById('subscriptionScreen').hidden = false;
+            updateLocalSubscriptionPrices();
+            const pending = activeSubscription?.status === 'pending';
+            document.getElementById('subscriptionMessage').textContent = pending
+                ? 'Your plan request is awaiting manual review.'
+                : '';
+            document.getElementById('checkSubscriptionButton').hidden = false;
+            document.querySelectorAll('.checkout-button').forEach(button => {
+                button.disabled = pending;
+                button.textContent = pending ? 'Request pending' : `Request ${button.dataset.billingCycle}`;
+            });
+        }
+
+        function hasActiveSubscription() {
+            if (activeUser?.role === 'builder') return true;
+            if (activeSubscription?.status !== 'active') return false;
+            return !activeSubscription.end_date
+                || Date.parse(activeSubscription.end_date) > Date.now();
+        }
+
+        function requireActiveSubscription(feature) {
+            if (hasActiveSubscription()) return true;
+            showSubscriptionScreen();
+            document.getElementById('subscriptionMessage').textContent =
+                `Choose an active subscription to use ${feature}.`;
+            return false;
+        }
+
+        async function startCheckout(billingCycle) {
+            const buttons = document.querySelectorAll('.checkout-button');
+            const onPaywall = !document.getElementById('subscriptionScreen').hidden;
+            const message = document.getElementById(onPaywall
+                ? 'subscriptionMessage'
+                : 'accountSubscriptionMessage');
+            buttons.forEach(button => { button.disabled = true; });
+            message.textContent = 'Sending your plan request…';
+            try {
+                await callApi('/api/subscriptions', {
+                    method: 'POST',
+                    body: { billing_cycle: billingCycle },
+                });
+                const current = await callApi('/api/auth/session');
+                activeSubscription = current.subscription || null;
+                activeSession = current;
+                if (onPaywall) showSubscriptionScreen();
+                else renderAccountSubscription();
+            } catch (error) {
+                console.error('Unable to send the school plan request:', error);
+                message.textContent = error.message;
+                buttons.forEach(button => { button.disabled = false; });
+            }
+        }
+
+        async function startWhatsAppPayment(billingCycle, button) {
+            const onPaywall = !document.getElementById('subscriptionScreen').hidden;
+            const message = document.getElementById(onPaywall
+                ? 'subscriptionMessage'
+                : 'accountSubscriptionMessage');
+            const buttons = document.querySelectorAll('.whatsapp-payment-button');
+            buttons.forEach(item => { item.disabled = true; });
+            message.textContent = 'Preparing your WhatsApp payment request…';
+
+            try {
+                if (!['monthly', 'yearly'].includes(billingCycle)) {
+                    throw new Error('Choose a valid subscription plan.');
+                }
+
+                if (activeSubscription?.status === 'pending'
+                    && activeSubscription.billing_cycle !== billingCycle) {
+                    throw new Error(
+                        `Your ${activeSubscription.billing_cycle} plan request is already awaiting review. ` +
+                        'Contact us on WhatsApp about that request before choosing a different plan.'
+                    );
+                }
+
+                if (activeSubscription?.status !== 'pending'
+                    && activeSubscription?.status !== 'active') {
+                    await callApi('/api/subscriptions', {
+                        method: 'POST',
+                        body: { billing_cycle: billingCycle },
+                    });
+                    const current = await callApi('/api/auth/session');
+                    activeSubscription = current.subscription || null;
+                    activeSession = current;
+                    if (onPaywall) showSubscriptionScreen();
+                }
+
+                const schoolName = activeSchoolProfile?.school_name || 'My school';
+                const usdAmount = billingCycle === 'yearly' ? 20 : 2;
+                const billingPeriod = billingCycle === 'yearly' ? 'per year' : 'per month';
+                const localAmount = formatLocalSubscriptionPrice(appState.country, usdAmount);
+                const planPrice = `$${usdAmount} ${billingPeriod}${
+                    localAmount ? ` (approximately ${localAmount} in ${appState.country})` : ''
+                }`;
+                const accountId = activeUser?.id || 'unknown';
+                const intent = activeSubscription?.status === 'active'
+                    ? 'I already have an active plan and would like to discuss payment or renewal for'
+                    : 'I would like to pay for';
+                const text = [
+                    `Hello, ${intent} the ${billingCycle} School Timetable Generator plan (${planPrice}).`,
+                    `School: ${schoolName}.`,
+                    `School account ID: ${accountId}.`,
+                    'Please send the transfer payment details.',
+                ].join(' ');
+                const whatsappUrl = `https://wa.me/2348081311511?text=${encodeURIComponent(text)}`;
+                message.textContent = 'Opening WhatsApp with your payment request…';
+                window.location.assign(whatsappUrl);
+            } catch (error) {
+                console.error('Unable to prepare the WhatsApp payment request:', error);
+                message.textContent = error.message || 'The WhatsApp payment request could not be prepared.';
+                buttons.forEach(item => { item.disabled = false; });
+                if (activeSubscription?.status === 'pending') {
+                    if (onPaywall) showSubscriptionScreen();
+                    else renderAccountSubscription();
+                }
+            } finally {
+                if (button.isConnected && !button.disabled) {
+                    button.disabled = false;
+                }
+            }
+        }
+
+        async function checkSubscriptionStatus() {
+            const button = document.getElementById('checkSubscriptionButton');
+            button.disabled = true;
+            try {
+                const result = await callApi('/api/auth/session');
+                await routeAuthentication(result);
+            } catch (error) {
+                console.error('Unable to refresh subscription status:', error);
+                document.getElementById('subscriptionMessage').textContent = error.message;
+            } finally {
+                button.disabled = false;
+            }
+        }
+
+        async function showAccountSubscription() {
+            document.getElementById('builderDashboardPanel').hidden = true;
+            const panel = document.getElementById('accountSubscriptionPanel');
+            panel.hidden = false;
+            updateLocalSubscriptionPrices();
+            const message = document.getElementById('accountSubscriptionMessage');
+            message.textContent = 'Loading subscription details…';
+            try {
+                const result = await callApi('/api/auth/session');
+                activeSubscription = result.subscription || null;
+                activeSession = result;
+                renderAccountSubscription();
+            } catch (error) {
+                console.error('Unable to load subscription details:', error);
+                message.textContent = error.message;
+            }
+            panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        async function showBuilderDashboard() {
+            document.getElementById('accountSubscriptionPanel').hidden = true;
+            document.getElementById('builderDashboardPanel').hidden = false;
+            document.getElementById('builderDashboardPanel').scrollIntoView({ behavior: 'smooth', block: 'start' });
+            await loadBuilderSchools();
+        }
+
+        function renderAccountSubscription() {
+            updateLocalSubscriptionPrices();
+            const summary = document.getElementById('activeSubscriptionSummary');
+            const message = document.getElementById('accountSubscriptionMessage');
+            const subscription = activeSubscription;
+            if (!subscription) {
+                summary.textContent = 'No subscription plan has been requested yet. You can continue using the app and request a plan whenever you are ready.';
+                message.textContent = '';
+            } else {
+                summary.textContent = `Your school's ${subscription.billing_cycle} plan is ${subscription.status}.${
+                    subscription.end_date ? ` Access ends ${subscription.end_date}.` : ''
+                }`;
+                message.textContent = subscription.status === 'pending'
+                    ? 'Your plan request is awaiting manual review.'
+                    : subscription.status === 'active'
+                        ? 'Your plan is active.'
+                        : 'You can request a new plan below.';
+            }
+            document.querySelectorAll('#accountSubscriptionPanel .checkout-button').forEach(button => {
+                const pending = subscription?.status === 'pending';
+                const active = subscription?.status === 'active';
+                button.disabled = pending || active;
+                button.textContent = pending
+                    ? 'Request pending'
+                    : active
+                        ? 'Plan active'
+                        : `Request ${button.dataset.billingCycle}`;
+            });
+            document.querySelectorAll('#accountSubscriptionPanel .whatsapp-payment-button').forEach(button => {
+                button.disabled = subscription?.status === 'pending'
+                    && subscription.billing_cycle !== button.dataset.billingCycle;
+            });
+        }
+
+        function navigateAppSection(section, button) {
+            document.querySelectorAll('[data-app-nav]').forEach(item => item.classList.toggle('active', item === button));
+            document.getElementById('accountSubscriptionPanel').hidden = true;
+            document.getElementById('builderDashboardPanel').hidden = true;
+            if (section === 'builders') {
+                showBuilderDashboard();
+            } else if (section === 'dashboard') {
+                document.getElementById('dashboardPanel').scrollIntoView({ behavior: 'smooth', block: 'start' });
+            } else if (section === 'generate') {
+                document.getElementById('schoolCountry').scrollIntoView({ behavior: 'smooth', block: 'center' });
+                document.getElementById('schoolCountry').focus({ preventScroll: true });
+            } else if (section === 'reports') {
+                showStatistics();
+            } else if (section === 'records') {
+                if (Object.keys(appState.schedule || {}).length) {
+                    document.getElementById('timetablePreview').scrollIntoView({ behavior: 'smooth', block: 'start' });
+                } else {
+                    updateStatus('No saved timetable records in this browser yet.');
+                    document.getElementById('dashboardPanel').scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            } else if (section === 'assistant') {
+                toggleAssistant(true);
+            }
+        }
+
+        async function loadBuilderSchools() {
+            if (builderLoadInProgress) return;
+            builderLoadInProgress = true;
+            const list = document.getElementById('builderSchoolList');
+            const message = document.getElementById('builderDashboardMessage');
+            const refreshButton = document.getElementById('refreshBuilderSchools');
+            const activityList = document.getElementById('globalActivityList');
+            const activityMessage = document.getElementById('globalActivitiesMessage');
+            const paymentList = document.getElementById('builderPaymentList');
+            const paymentSummary = document.getElementById('builderPaymentSummary');
+            const paymentMessage = document.getElementById('paymentMessage');
+            const paymentSchool = document.getElementById('paymentSchool');
+            const previousSchoolId = paymentSchool.value;
+            refreshButton.disabled = true;
+            message.textContent = 'Loading school accounts…';
+            list.replaceChildren();
+            activityMessage.textContent = 'Loading global activities…';
+            activityList.replaceChildren();
+            paymentMessage.textContent = '';
+            paymentList.replaceChildren();
+            paymentSummary.replaceChildren();
+            try {
+                const [result, activityResult, paymentResult] = await Promise.all([
+                    callApi('/api/admin/schools'),
+                    callApi('/api/admin/global-activities?limit=100'),
+                    callApi('/api/admin/payments?limit=100'),
+                ]);
+                if (!Array.isArray(result.schools)) throw new Error('The server returned an invalid school list.');
+                if (!Array.isArray(paymentResult.school_totals)
+                    || !Array.isArray(paymentResult.payments)
+                    || !Array.isArray(paymentResult.totals)) {
+                    throw new Error('The server returned invalid payment records.');
+                }
+                const schoolPaymentTotals = new Map();
+                for (const payment of paymentResult.school_totals) {
+                    const schoolCurrencies = schoolPaymentTotals.get(payment.school_id) || [];
+                    schoolCurrencies.push(
+                        `${formatPaymentAmount(payment.total_amount_minor, payment.currency)} received`
+                    );
+                    schoolPaymentTotals.set(payment.school_id, schoolCurrencies);
+                }
+                paymentSchool.replaceChildren(new Option('Select a school', ''));
+                for (const school of result.schools) {
+                    paymentSchool.add(new Option(school.school_name, school.id));
+                }
+                if (result.schools.some(school => String(school.id) === previousSchoolId)) {
+                    paymentSchool.value = previousSchoolId;
+                }
+                message.textContent = `${result.schools.length} school account${result.schools.length === 1 ? '' : 's'} found.`;
+                for (const school of result.schools) {
+                    const row = document.createElement('article');
+                    row.className = 'builder-school-row';
+                    const details = document.createElement('div');
+                    const name = document.createElement('strong');
+                    name.textContent = school.school_name;
+                    const meta = document.createElement('p');
+                    meta.className = 'builder-school-meta';
+                    const latestSubscription = school.subscription;
+                    const createdAt = school.account_created_at
+                        ? new Date(`${school.account_created_at.replace(' ', 'T')}Z`).toLocaleString()
+                        : 'Creation time unavailable';
+                    meta.textContent = `Account #${school.id} · Created ${createdAt} · ${school.is_blocked ? 'Blocked' : 'Access enabled'} · ${
+                        latestSubscription
+                            ? `${latestSubscription.billing_cycle} · ${latestSubscription.status} · ends ${latestSubscription.end_date || 'not set'}`
+                            : school.setup_complete ? 'No subscription request' : 'Profile setup not finished'
+                    } · ${schoolPaymentTotals.get(school.id)?.join(' · ') || 'No recorded payments'}`;
+                    details.append(name, meta);
+                    const button = document.createElement('button');
+                    button.className = school.is_blocked ? 'btn btn-primary' : 'btn btn-danger';
+                    button.type = 'button';
+                    button.textContent = school.is_blocked ? 'Restore access' : 'Block school';
+                    button.addEventListener('click', () => setSchoolBlocked(school.id, !school.is_blocked, button));
+                    row.append(details, button);
+                    const recordPaymentButton = document.createElement('button');
+                    recordPaymentButton.className = 'btn btn-secondary';
+                    recordPaymentButton.type = 'button';
+                    recordPaymentButton.textContent = 'Record payment';
+                    recordPaymentButton.addEventListener('click', () => {
+                        paymentSchool.value = String(school.id);
+                        document.getElementById('paymentAmount').focus();
+                        document.getElementById('builderPaymentForm').scrollIntoView({
+                            behavior: 'smooth',
+                            block: 'center',
+                        });
+                    });
+                    row.append(recordPaymentButton);
+                    if (latestSubscription?.status === 'pending') {
+                        const activateButton = document.createElement('button');
+                        activateButton.className = 'btn btn-primary';
+                        activateButton.type = 'button';
+                        activateButton.textContent = 'Activate plan';
+                        activateButton.addEventListener('click', () =>
+                            setSchoolSubscription(school.id, 'active', activateButton));
+                        row.append(activateButton);
+                    } else if (latestSubscription?.status === 'active') {
+                        const pauseButton = document.createElement('button');
+                        pauseButton.className = 'btn btn-secondary';
+                        pauseButton.type = 'button';
+                        pauseButton.textContent = 'End plan';
+                        pauseButton.addEventListener('click', () =>
+                            setSchoolSubscription(school.id, 'cancelled', pauseButton));
+                        row.append(pauseButton);
+                    }
+                    list.appendChild(row);
+                }
+                if (!Array.isArray(activityResult.activities)) {
+                    throw new Error('The server returned an invalid global activity list.');
+                }
+                activityMessage.textContent = activityResult.activities.length
+                    ? `${activityResult.activities.length} recent activity record${activityResult.activities.length === 1 ? '' : 's'}.`
+                    : 'No global activities recorded yet.';
+                for (const activity of activityResult.activities) {
+                    const row = document.createElement('article');
+                    row.className = 'builder-school-row';
+                    const details = document.createElement('div');
+                    const title = document.createElement('strong');
+                    title.textContent = activity.school_name || 'School account';
+                    const meta = document.createElement('p');
+                    meta.className = 'builder-school-meta';
+                    const time = activity.created_at
+                        ? new Date(`${activity.created_at.replace(' ', 'T')}Z`).toLocaleString()
+                        : 'Time unavailable';
+                    meta.textContent = `${activity.description} · ${time}`;
+                    details.append(title, meta);
+                    row.append(details);
+                    activityList.appendChild(row);
+                }
+                const summaryRows = [{
+                    title: `${result.schools.length} school account${result.schools.length === 1 ? '' : 's'}`,
+                    detail: `${paymentResult.payments.length} most recent recorded receipt${paymentResult.payments.length === 1 ? '' : 's'} shown below.`,
+                }];
+                for (const total of paymentResult.totals) {
+                    summaryRows.push({
+                        title: formatPaymentAmount(total.total_amount_minor, total.currency),
+                        detail: `${total.payment_count} recorded receipt${total.payment_count === 1 ? '' : 's'} in ${total.currency}`,
+                    });
+                }
+                for (const summary of summaryRows) {
+                    const row = document.createElement('article');
+                    row.className = 'builder-school-row';
+                    const title = document.createElement('strong');
+                    title.textContent = summary.title;
+                    const detail = document.createElement('p');
+                    detail.className = 'builder-school-meta';
+                    detail.textContent = summary.detail;
+                    row.append(title, detail);
+                    paymentSummary.appendChild(row);
+                }
+                if (!paymentResult.payments.length) {
+                    paymentList.textContent = 'No payments have been recorded yet.';
+                }
+                for (const payment of paymentResult.payments) {
+                    const row = document.createElement('article');
+                    row.className = 'builder-school-row';
+                    const details = document.createElement('div');
+                    const title = document.createElement('strong');
+                    title.textContent = `${payment.school_name} · ${formatPaymentAmount(payment.amount_minor, payment.currency)}`;
+                    const detail = document.createElement('p');
+                    detail.className = 'builder-school-meta';
+                    const receivedAt = payment.received_at
+                        ? new Date(`${payment.received_at.replace(' ', 'T')}Z`).toLocaleString()
+                        : 'Time unavailable';
+                    detail.textContent = `${receivedAt} · Recorded by ${payment.recorded_by}${payment.note ? ` · ${payment.note}` : ''}`;
+                    details.append(title, detail);
+                    row.append(details);
+                    paymentList.appendChild(row);
+                }
+            } catch (error) {
+                console.error('Unable to load builder schools:', error);
+                message.textContent = error.message;
+                activityMessage.textContent = error.message;
+                paymentMessage.textContent = error.message;
+            } finally {
+                refreshButton.disabled = false;
+                builderLoadInProgress = false;
+            }
+        }
+
+        function formatPaymentAmount(amountMinor, currency) {
+            return new Intl.NumberFormat(undefined, {
+                style: 'currency',
+                currency,
+            }).format(Number(amountMinor) / 100);
+        }
+
+        async function recordPaymentFromForm(event) {
+            event.preventDefault();
+            const form = event.currentTarget;
+            const button = document.getElementById('recordPaymentButton');
+            const message = document.getElementById('paymentMessage');
+            button.disabled = true;
+            message.textContent = 'Recording payment received…';
+            try {
+                const amount = document.getElementById('paymentAmount').value;
+                const currency = document.getElementById('paymentCurrency').value;
+                await callApi('/api/admin/payments', {
+                    method: 'POST',
+                    body: {
+                        school_id: document.getElementById('paymentSchool').value,
+                        amount,
+                        currency,
+                        note: document.getElementById('paymentNote').value.trim(),
+                    },
+                });
+                form.reset();
+                document.getElementById('paymentCurrency').value = 'USD';
+                await loadBuilderSchools();
+                message.textContent = 'Payment receipt recorded.';
+            } catch (error) {
+                console.error('Unable to record payment:', error);
+                message.textContent = error.message;
+            } finally {
+                button.disabled = false;
+            }
+        }
+
+        async function setSchoolBlocked(schoolId, blocked, button) {
+            button.disabled = true;
+            document.getElementById('builderDashboardMessage').textContent =
+                blocked ? 'Blocking school access…' : 'Restoring school access…';
+            try {
+                await callApi(`/api/admin/schools/${schoolId}`, {
+                    method: 'PATCH',
+                    body: { is_blocked: blocked },
+                });
+                await loadBuilderSchools();
+            } catch (error) {
+                console.error('Unable to update school access:', error);
+                document.getElementById('builderDashboardMessage').textContent = error.message;
+                button.disabled = false;
+            }
+        }
+
+        async function setSchoolSubscription(schoolId, status, button) {
+            button.disabled = true;
+            document.getElementById('builderDashboardMessage').textContent =
+                status === 'active' ? 'Activating subscription…' : 'Ending subscription…';
+            try {
+                await callApi(`/api/admin/schools/${schoolId}`, {
+                    method: 'PATCH',
+                    body: { subscription_status: status },
+                });
+                await loadBuilderSchools();
+            } catch (error) {
+                console.error('Unable to update school subscription:', error);
+                document.getElementById('builderDashboardMessage').textContent = error.message;
+                button.disabled = false;
+            }
         }
 
         function resetTimetableState() {
@@ -3195,9 +4426,13 @@
             appState.country = '';
             appState.timetableCountry = '';
             appState.generationScope = '';
+            appState.scheduleType = 'timetable';
             appState.timetableMode = '';
             appState.classArmCounts = {};
             appState.preparedClassNames = [];
+            appState.assessmentDates = [];
+            appState.doublePeriodSubjects = {};
+            appState.doublePeriodMaxPerDay = 2;
             document.getElementById('schoolCountry').value = '';
             updateCountrySelection(false);
             document.getElementById('timetablePreview').style.display = 'none';
@@ -3206,33 +4441,11 @@
 
         function setAuthBusy(isBusy) {
             document.getElementById('authSubmit').disabled = isBusy;
-            document.getElementById('authModeToggle').disabled = isBusy;
-            document.getElementById('authSubmit').textContent = isBusy
-                ? 'Please wait…'
-                : authMode === 'signin' ? 'Sign in' : 'Create account';
-        }
-
-        function toggleAuthMode() {
-            authMode = authMode === 'signin' ? 'signup' : 'signin';
-            const signingIn = authMode === 'signin';
-            document.getElementById('authTitle').textContent = signingIn ? 'Sign in to continue' : 'Create your account';
-            document.getElementById('authDescription').textContent = signingIn
-                ? "Sign in to manage your school's timetable."
-                : 'Create an account to set up your school timetable.';
-            document.getElementById('authPassword').autocomplete = signingIn ? 'current-password' : 'new-password';
-            document.getElementById('authModeToggle').textContent = signingIn ? 'Create an account' : 'Sign in instead';
-            document.getElementById('authSwitch').firstChild.textContent = signingIn ? 'New here? ' : 'Already have an account? ';
-            document.getElementById('authMessage').textContent = '';
-            setAuthBusy(false);
+            document.getElementById('authSubmit').textContent = isBusy ? 'Please wait…' : 'Sign in';
         }
 
         async function handleAuthSubmit(event) {
             event.preventDefault();
-            if (!supabaseClient) {
-                document.getElementById('authMessage').textContent = 'Authentication is not configured. Follow the Supabase setup steps in README.md.';
-                return;
-            }
-
             const email = document.getElementById('authEmail').value.trim();
             const password = document.getElementById('authPassword').value;
             const message = document.getElementById('authMessage');
@@ -3240,23 +4453,14 @@
             setAuthBusy(true);
 
             try {
-                const result = authMode === 'signin'
-                    ? await supabaseClient.auth.signInWithPassword({ email, password })
-                    : await supabaseClient.auth.signUp({ email, password });
-
-                if (result.error) {
-                    message.textContent = result.error.message;
-                    return;
-                }
-
-                if (result.data.session) {
-                    await routeAuthentication(result.data.session);
-                } else {
-                    message.textContent = 'Account created. Check your email to confirm your address, then sign in.';
-                }
+                const result = await callApi('/api/auth/builder-login', {
+                    method: 'POST',
+                    body: { email, password },
+                });
+                await routeAuthentication(result);
             } catch (error) {
-                console.error('Authentication request failed:', error);
-                message.textContent = 'The sign-in service could not be reached. Check your connection and try again.';
+                console.error('Builder authentication failed:', error);
+                message.textContent = error.message;
             } finally {
                 setAuthBusy(false);
             }
@@ -3264,20 +4468,21 @@
 
         function showSchoolSetup(profile, message = '') {
             activeSchoolProfile = profile;
-            const hasSavedLogo = Boolean(profile?.school_logo_path) && !profile?.logoUnavailable;
+            const hasSavedLogo = Boolean(profile?.logo_url) && profile?.setup_complete === 1;
+            document.getElementById('welcomeScreen').hidden = true;
             document.getElementById('authScreen').hidden = true;
             document.getElementById('application').hidden = true;
             document.getElementById('schoolSetupScreen').hidden = false;
-            document.getElementById('schoolSetupTitle').textContent = profile?.school_name
+            document.getElementById('schoolSetupTitle').textContent = hasSavedLogo
                 ? 'Update your school profile'
-                : 'Set up your school';
-            document.getElementById('schoolNameInput').value = profile?.school_name || '';
+                : 'Set up your school profile';
+            document.getElementById('schoolNameInput').value = hasSavedLogo ? profile.school_name : '';
             document.getElementById('schoolLogoInput').required = !hasSavedLogo;
             document.getElementById('schoolLogoInput').value = '';
-            document.getElementById('schoolProfileSubmit').textContent = profile?.school_name
+            document.getElementById('schoolProfileSubmit').textContent = hasSavedLogo
                 ? 'Save changes'
                 : 'Save school profile';
-            document.getElementById('cancelSchoolSetup').hidden = !hasSavedLogo;
+            document.getElementById('cancelSchoolSetup').hidden = false;
             document.getElementById('schoolProfileMessage').textContent = message;
 
             const preview = document.getElementById('schoolLogoPreview');
@@ -3286,8 +4491,8 @@
                 URL.revokeObjectURL(logoPreviewUrl);
                 logoPreviewUrl = null;
             }
-            if (hasSavedLogo && profile.school_logo_url) {
-                preview.src = profile.school_logo_url;
+            if (hasSavedLogo && profile.logo_url) {
+                preview.src = profile.logo_url;
                 preview.hidden = false;
             }
         }
@@ -3316,20 +4521,20 @@
 
         async function saveSchoolProfile(event) {
             event.preventDefault();
-            if (!activeUser || !supabaseClient) return;
+            if (!activeUser) return;
 
             const name = document.getElementById('schoolNameInput').value.trim();
             const fileInput = document.getElementById('schoolLogoInput');
             const file = fileInput.files[0] || null;
             const message = document.getElementById('schoolProfileMessage');
             const submit = document.getElementById('schoolProfileSubmit');
-            const existingPath = activeSchoolProfile?.school_logo_path;
+            const hasSavedLogo = Boolean(activeSchoolProfile?.logo_url);
 
             if (!name) {
                 message.textContent = 'Enter your school name.';
                 return;
             }
-            if (!file && (!existingPath || activeSchoolProfile?.logoUnavailable)) {
+            if (!file && !hasSavedLogo) {
                 message.textContent = 'Choose a school logo to continue.';
                 return;
             }
@@ -3340,102 +4545,60 @@
 
             submit.disabled = true;
             message.textContent = '';
-            let newLogoPath = null;
 
             try {
-                let logoPath = existingPath;
-                if (file) {
-                    const extension = {
-                        'image/png': 'png',
-                        'image/jpeg': 'jpg',
-                        'image/webp': 'webp'
-                    }[file.type];
-                    newLogoPath = `${activeUser.id}/${crypto.randomUUID()}.${extension}`;
-                    const { error: uploadError } = await supabaseClient.storage
-                        .from('school-logos')
-                        .upload(newLogoPath, file, { contentType: file.type, upsert: false });
-                    if (uploadError) {
-                        message.textContent = `Logo upload failed: ${uploadError.message}`;
-                        return;
-                    }
-                    logoPath = newLogoPath;
-                }
-
-                const { error: profileError } = await supabaseClient
-                    .from('profiles')
-                    .upsert({
-                        id: activeUser.id,
-                        school_name: name,
-                        school_logo_path: logoPath,
-                        updated_at: new Date().toISOString()
-                    }, { onConflict: 'id' });
-
-                if (profileError) {
-                    if (newLogoPath) {
-                        const { error: cleanupError } = await supabaseClient.storage
-                            .from('school-logos')
-                            .remove([newLogoPath]);
-                        if (cleanupError) console.error('Unable to remove the unused uploaded logo:', cleanupError);
-                    }
-                    message.textContent = `School profile could not be saved: ${profileError.message}`;
-                    return;
-                }
-
-                let cleanupWarning = '';
-                if (newLogoPath && existingPath && existingPath !== newLogoPath) {
-                    const { error: cleanupError } = await supabaseClient.storage
-                        .from('school-logos')
-                        .remove([existingPath]);
-                    if (cleanupError) {
-                        console.error('Unable to remove the previous school logo:', cleanupError);
-                        cleanupWarning = ' The previous logo could not be removed from storage.';
-                    }
-                }
-
-                activeSchoolProfile = { id: activeUser.id, school_name: name, school_logo_path: logoPath };
-                await routeAuthentication(activeSession);
-                if (cleanupWarning) updateStatus(`School profile saved.${cleanupWarning}`);
+                const profile = { school_name: name };
+                if (file) profile.logo_data = await readFileAsDataUrl(file);
+                await callApi('/api/schools/me', { method: 'PUT', body: profile });
+                const current = await callApi('/api/auth/session');
+                await routeAuthentication(current);
             } catch (error) {
                 console.error('Unable to save school profile:', error);
-                message.textContent = 'The school profile could not be saved. Check your connection and try again.';
+                message.textContent = error.message || 'The school profile could not be saved.';
             } finally {
                 submit.disabled = false;
             }
         }
 
-        function cancelSchoolSetup() {
-            if (!activeSchoolProfile?.school_name || !activeSchoolProfile?.school_logo_path
-                || activeSchoolProfile?.logoUnavailable) return;
-            document.getElementById('schoolSetupScreen').hidden = true;
-            document.getElementById('application').hidden = false;
+        function readFileAsDataUrl(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.addEventListener('load', () => {
+                    if (typeof reader.result !== 'string') {
+                        reject(new Error('The school logo could not be read.'));
+                        return;
+                    }
+                    resolve(reader.result);
+                });
+                reader.addEventListener('error', () => reject(new Error('The school logo could not be read.')));
+                reader.readAsDataURL(file);
+            });
+        }
+
+        async function cancelSchoolSetup() {
+            if (!activeSession) return;
+            try {
+                const current = await callApi('/api/auth/session');
+                await routeAuthentication(current);
+            } catch (error) {
+                console.error('Unable to close school profile editing:', error);
+                document.getElementById('schoolProfileMessage').textContent = error.message;
+            }
         }
 
         async function signOut() {
-            if (localStorage.getItem('schoolTimetableDemoMode') === 'true') {
-                localStorage.removeItem('schoolTimetableDemoMode');
-                activeSession = null;
-                activeUser = null;
-                activeSchoolProfile = null;
-                document.getElementById('application').hidden = true;
-                document.getElementById('authScreen').hidden = false;
-                document.getElementById('schoolSetupScreen').hidden = true;
-                document.getElementById('authMessage').textContent = 'Demo mode ended. Sign in with your account, or continue in demo mode again.';
-                return;
-            }
-
-            if (!supabaseClient) return;
             const button = document.getElementById('signOutButton');
+            const isBuilder = activeUser?.role === 'builder';
             button.disabled = true;
             try {
-                const { error } = await supabaseClient.auth.signOut();
-                if (error) {
-                    updateStatus(`Sign out failed: ${error.message}`);
-                    return;
-                }
+                await callApi('/api/auth/logout', { method: 'POST' });
                 await routeAuthentication(null);
+                if (isBuilder && window.location.pathname.replace(/\/+$/, '') === '/builder') {
+                    showAdminSignIn();
+                }
             } catch (error) {
                 console.error('Unable to sign out:', error);
-                updateStatus('Sign out failed. Check your connection and try again.');
+                updateStatus(`Sign out failed: ${error.message}`);
             } finally {
                 button.disabled = false;
             }
@@ -3494,6 +4657,8 @@
             const classSelect = document.getElementById('gradeLevel');
             const classNames = getClassLevels(country);
             appState.country = country;
+            updateLocalSubscriptionPrices(country);
+            updateCountryClock();
             classSelect.innerHTML = classNames.length
                 ? `<option value="">Select a class</option>${classNames.map(name => `<option value="${escapeHtml(name)}">${escapeHtml(name)}</option>`).join('')}`
                 : '<option value="">Select your country first</option>';
@@ -3501,6 +4666,69 @@
             document.getElementById('prepareClassButton').disabled = true;
             updateSettingsDisplay();
             if (persist && activeUser) saveToLocalStorage();
+        }
+
+        function formatLocalSubscriptionPrice(country, usdAmount) {
+            const estimate = SUBSCRIPTION_CURRENCY_ESTIMATES[country];
+            if (!estimate) return null;
+            const amount = Math.round((usdAmount * estimate.rate) / estimate.increment) * estimate.increment;
+            const formattedAmount = new Intl.NumberFormat('en', {
+                minimumFractionDigits: estimate.fractionDigits,
+                maximumFractionDigits: estimate.fractionDigits,
+            }).format(amount);
+            return `${estimate.symbol}${formattedAmount}`;
+        }
+
+        function updateLocalSubscriptionPrices(country = appState.country) {
+            const monthlyAmount = formatLocalSubscriptionPrice(country, 2);
+            const yearlyAmount = formatLocalSubscriptionPrice(country, 20);
+            const fallback = country
+                ? 'USD price applies; no local estimate is available for this country.'
+                : 'Select a country on the Dashboard to see an estimated local amount.';
+            const monthlyText = monthlyAmount
+                ? `Approx. ${monthlyAmount} in ${country}`
+                : fallback;
+            const yearlyText = yearlyAmount
+                ? `Approx. ${yearlyAmount} in ${country}`
+                : fallback;
+
+            for (const [id, text] of [
+                ['monthlyLocalPrice', monthlyText],
+                ['yearlyLocalPrice', yearlyText],
+                ['accountMonthlyLocalPrice', monthlyText],
+                ['accountYearlyLocalPrice', yearlyText],
+            ]) {
+                const element = document.getElementById(id);
+                if (element) element.textContent = text;
+            }
+        }
+
+        function updateCountryClock() {
+            const clock = document.getElementById('countryClock');
+            const label = document.getElementById('countryClockLabel');
+            if (!clock || !label) return;
+
+            const country = activeUser?.role === 'builder'
+                ? ''
+                : document.getElementById('schoolCountry')?.value || appState.country || '';
+            const timeZones = {
+                Nigeria: { zone: 'Africa/Lagos', label: 'Nigeria time' },
+                Ghana: { zone: 'Africa/Accra', label: 'Ghana time' },
+                Kenya: { zone: 'Africa/Nairobi', label: 'Kenya time' },
+                'South Africa': { zone: 'Africa/Johannesburg', label: 'South Africa time' },
+                'United Kingdom': { zone: 'Europe/London', label: 'UK time' },
+                'United States': { zone: 'America/New_York', label: 'US Eastern time' },
+            };
+            const selected = timeZones[country];
+            const options = {
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit',
+                hour12: true,
+                ...(selected ? { timeZone: selected.zone } : {}),
+            };
+            clock.textContent = new Intl.DateTimeFormat('en-US', options).format(new Date());
+            label.textContent = selected?.label || (country ? `${country} local time` : 'Local time');
         }
 
         function updateClassSelection() {
@@ -3517,7 +4745,205 @@
             return classes;
         }
 
-        function openGenerationModal(scope) {
+        function resetActiveScheduleData() {
+            appState.schedule = {};
+            appState.datesList = [];
+            appState.subjectPool = {};
+            appState.usedSubjectsPerDay = {};
+            appState.currentGradeLevel = '';
+            appState.timetableCountry = '';
+            appState.timetableMode = '';
+            appState.assessmentDates = [];
+            appState.preparedClassNames = [];
+        }
+
+        function applySavedScheduleData(data) {
+            appState.schedule = data?.schedule && typeof data.schedule === 'object' && !Array.isArray(data.schedule)
+                ? data.schedule
+                : {};
+            appState.datesList = Array.isArray(data?.datesList) ? data.datesList : [];
+            appState.subjectPool = data?.subjectPool && typeof data.subjectPool === 'object'
+                ? data.subjectPool
+                : {};
+            appState.usedSubjectsPerDay = data?.usedSubjectsPerDay && typeof data.usedSubjectsPerDay === 'object'
+                ? data.usedSubjectsPerDay
+                : {};
+            appState.currentGradeLevel = typeof data?.currentGradeLevel === 'string' ? data.currentGradeLevel : '';
+            appState.timetableCountry = typeof data?.timetableCountry === 'string' ? data.timetableCountry : '';
+            appState.timetableMode = typeof data?.timetableMode === 'string' ? data.timetableMode : '';
+            appState.assessmentDates = Array.isArray(data?.assessmentDates) ? data.assessmentDates : [];
+            if (Number.isInteger(data?.doublePeriodMaxPerDay)
+                && data.doublePeriodMaxPerDay >= 0
+                && data.doublePeriodMaxPerDay <= 10) {
+                appState.doublePeriodMaxPerDay = data.doublePeriodMaxPerDay;
+            }
+            if (data?.doublePeriodSubjects && typeof data.doublePeriodSubjects === 'object'
+                && !Array.isArray(data.doublePeriodSubjects)) {
+                appState.doublePeriodSubjects = data.doublePeriodSubjects;
+            }
+        }
+
+        function switchScheduleType(type) {
+            if (!['timetable', 'exams', 'test'].includes(type)) {
+                throw new Error(`Unknown schedule type: ${type}`);
+            }
+            if (type === appState.scheduleType) return true;
+            if (!activeUser) {
+                updateStatus('Sign in before preparing a schedule.');
+                return false;
+            }
+            if (!saveToLocalStorage()) return false;
+
+            let savedData = null;
+            try {
+                const saved = localStorage.getItem(getScheduleStorageKey(type));
+                if (saved) {
+                    savedData = JSON.parse(saved);
+                    if (!savedData || typeof savedData !== 'object' || Array.isArray(savedData)) {
+                        throw new Error('Saved assessment timetable data has an invalid format.');
+                    }
+                }
+            } catch (error) {
+                console.error(`Unable to load saved ${getScheduleTypeLabel(type).toLocaleLowerCase()} timetable:`, error);
+                updateStatus(`Saved ${getScheduleTypeLabel(type).toLocaleLowerCase()} timetable could not be loaded.`);
+                alert(`Saved ${getScheduleTypeLabel(type).toLocaleLowerCase()} timetable could not be loaded. Existing data was not changed.`);
+                return false;
+            }
+
+            appState.scheduleType = type;
+            resetActiveScheduleData();
+            if (savedData) applySavedScheduleData(savedData);
+            updateScheduleDisplayLabels();
+            updateSettingsDisplay();
+            updateWorkflow();
+            if (Object.keys(appState.schedule).length) {
+                showTimetablePreview();
+            } else {
+                document.getElementById('timetablePreview').style.display = 'none';
+            }
+            return true;
+        }
+
+        function formatScheduleDate(value) {
+            if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return value;
+            const date = new Date(`${value}T00:00:00`);
+            return Number.isNaN(date.getTime())
+                ? value
+                : date.toLocaleDateString(undefined, {
+                    weekday: 'long',
+                    year: 'numeric',
+                    month: 'long',
+                    day: 'numeric'
+                });
+        }
+
+        function updateScheduleDisplayLabels() {
+            const label = getScheduleTypeLabel();
+            const assessment = appState.scheduleType !== 'timetable';
+            document.getElementById('timetablePreviewTitle').innerHTML =
+                `<i class="fas fa-calendar-day"></i> ${escapeHtml(label)} Timetable Preview`;
+            const viewTitle = assessment ? `${label} Timetable` : 'School Timetable with DAILY SUBJECT VARIATION';
+            document.getElementById('viewTimetableTitle').innerHTML =
+                `<i class="fas fa-calendar-day"></i> ${escapeHtml(viewTitle)}`;
+            document.getElementById('workflowStatus').textContent =
+                Object.keys(appState.schedule).length ? `${label} schedule ready` : `No ${label.toLocaleLowerCase()} schedule yet`;
+        }
+
+        function renderAssessmentDateRows() {
+            const rows = appState.assessmentDates.length ? appState.assessmentDates : [{}];
+            document.getElementById('assessmentDatesEditor').innerHTML = rows.map((slot, index) => `
+                <div class="schedule-config-row schedule-break-row" data-assessment-date-row>
+                    <div class="form-group">
+                        <label class="form-label" for="assessmentDate-${index + 1}">Date</label>
+                        <input class="form-control" id="assessmentDate-${index + 1}" type="date" data-assessment-date required value="${escapeHtml(slot.date || '')}">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="assessmentStart-${index + 1}">Start time</label>
+                        <input class="form-control" id="assessmentStart-${index + 1}" type="time" data-assessment-start required value="${escapeHtml(slot.start || '')}">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="assessmentEnd-${index + 1}">End time</label>
+                        <input class="form-control" id="assessmentEnd-${index + 1}" type="time" data-assessment-end required value="${escapeHtml(slot.end || '')}">
+                    </div>
+                    <button class="btn btn-danger" type="button" aria-label="Remove date ${index + 1}" data-remove-assessment-date="${index}">Remove</button>
+                </div>
+            `).join('');
+            document.querySelectorAll('[data-remove-assessment-date]').forEach(button => {
+                button.addEventListener('click', () => {
+                    const row = button.closest('[data-assessment-date-row]');
+                    if (document.querySelectorAll('[data-assessment-date-row]').length === 1) {
+                        row.querySelectorAll('input').forEach(input => { input.value = ''; });
+                        appState.assessmentDates = getAssessmentDatesFromForm();
+                        return;
+                    }
+                    row.remove();
+                    appState.assessmentDates = getAssessmentDatesFromForm();
+                    document.querySelectorAll('[data-remove-assessment-date]').forEach((item, index) => {
+                        item.setAttribute('aria-label', `Remove date ${index + 1}`);
+                    });
+                });
+            });
+        }
+
+        function addAssessmentDateRow() {
+            if (document.querySelectorAll('[data-assessment-date-row]').length >= 60) {
+                alert('Add no more than 60 assessment dates.');
+                return;
+            }
+            const rows = Array.from(document.querySelectorAll('[data-assessment-date-row]'), row => ({
+                date: row.querySelector('[data-assessment-date]').value,
+                start: row.querySelector('[data-assessment-start]').value,
+                end: row.querySelector('[data-assessment-end]').value
+            }));
+            rows.push({});
+            appState.assessmentDates = rows;
+            renderAssessmentDateRows();
+        }
+
+        function getAssessmentDatesFromForm() {
+            return Array.from(document.querySelectorAll('[data-assessment-date-row]'), row => ({
+                date: row.querySelector('[data-assessment-date]').value,
+                start: row.querySelector('[data-assessment-start]').value,
+                end: row.querySelector('[data-assessment-end]').value
+            }));
+        }
+
+        function openGenerationModal(scope, type = 'timetable') {
+            return openGenerationModalForType(scope, type);
+        }
+
+        function startAssessmentSetup(type) {
+            if (!requireActiveSubscription('assessment timetables')) return;
+            if (!['exams', 'test'].includes(type)) {
+                throw new Error(`Unknown assessment type: ${type}`);
+            }
+            if (!appState.country) {
+                alert('Select your school country before preparing an assessment timetable.');
+                document.getElementById('schoolCountry').focus();
+                return;
+            }
+            if (!switchScheduleType(type)) return;
+            document.getElementById('assessmentScopeTitle').textContent =
+                `Choose classes for ${getScheduleTypeLabel().toLocaleLowerCase()}`;
+            openModal('assessmentScopeModal');
+        }
+
+        function getScheduleTypeLabel(type = appState.scheduleType) {
+            if (type === 'exams') return 'Exams';
+            if (type === 'test') return 'Test';
+            return 'Timetable';
+        }
+
+        function getScheduleStorageKey(type = appState.scheduleType) {
+            if (!activeUser) return '';
+            return type === 'timetable'
+                ? `timetableData:${activeUser.id}`
+                : `assessmentTimetableData:${type}:${activeUser.id}`;
+        }
+
+        function openGenerationModalForType(scope, type) {
+            if (!requireActiveSubscription('full timetable generation')) return;
+            if (!switchScheduleType(type)) return;
             if (!appState.country) {
                 alert('Select your school country before preparing a timetable.');
                 document.getElementById('schoolCountry').focus();
@@ -3539,12 +4965,28 @@
                 all: 'all classes',
                 single: document.getElementById('gradeLevel').value
             };
+            const assessment = appState.scheduleType !== 'timetable';
+            const scheduleLabel = getScheduleTypeLabel();
+            document.getElementById('generateModalTitle').innerHTML = assessment
+                ? `<i class="fas fa-calendar-alt"></i> Generate ${escapeHtml(scheduleLabel)} timetable`
+                : '<i class="fas fa-calendar-alt"></i> Generate Timetable';
+            document.getElementById('generateTimetableButton').textContent = assessment
+                ? `Generate ${scheduleLabel} timetable`
+                : 'Generate Timetable';
+            document.getElementById('assessmentDatesTitle').textContent =
+                `${appState.scheduleType === 'exams' ? 'Exam' : 'Test'} dates and times`;
+            document.getElementById('addAssessmentDateButton').textContent =
+                `Add ${appState.scheduleType === 'exams' ? 'exam' : 'test'} date`;
             document.getElementById('generationScopeDescription').textContent =
-                `Set the number of arms for each class in the ${scopeNames[scope]} before entering subjects. The generator will avoid scheduling the same subject in two classes during the same period.`;
+                `Set the number of arms for each class in the ${scopeNames[scope]} before entering subjects. The generator will avoid scheduling the same subject in two classes during the same session.`;
             document.getElementById('classArmStep').hidden = false;
             document.getElementById('classSubjectsEditor').hidden = true;
             document.getElementById('classSubjectsEditor').innerHTML = '';
-            document.getElementById('teachingDaysFieldset').hidden = true;
+            document.getElementById('teachingDaysFieldset').hidden = assessment;
+            document.getElementById('doublePeriodFieldset').hidden = assessment;
+            document.getElementById('doublePeriodMaxPerDay').value = appState.doublePeriodMaxPerDay;
+            document.getElementById('assessmentDatesFieldset').hidden = !assessment;
+            if (assessment) renderAssessmentDateRows();
             document.getElementById('continueToSubjectsButton').hidden = false;
             document.getElementById('generateTimetableButton').hidden = true;
             renderClassArmCountsEditor(classNames);
@@ -3593,11 +5035,12 @@
             renderClassSubjectsEditor(expandedClassNames);
             document.getElementById('classArmStep').hidden = true;
             document.getElementById('classSubjectsEditor').hidden = false;
-            document.getElementById('teachingDaysFieldset').hidden = false;
+            document.getElementById('teachingDaysFieldset').hidden = appState.scheduleType !== 'timetable';
+            document.getElementById('assessmentDatesFieldset').hidden = appState.scheduleType === 'timetable';
             document.getElementById('continueToSubjectsButton').hidden = true;
             document.getElementById('generateTimetableButton').hidden = false;
             document.getElementById('generationScopeDescription').textContent =
-                `Enter subjects separately for each arm. The generator will avoid scheduling the same subject in two classes during the same period.`;
+                `Enter subjects separately for each arm. The generator will avoid scheduling the same subject in two classes during the same session.`;
         }
 
         function renderClassSubjectsEditor(classNames) {
@@ -3606,8 +5049,43 @@
                     <label class="form-label" for="subjects-${encodeURIComponent(className)}">${escapeHtml(className)} subjects</label>
                     <textarea class="form-control textarea" id="subjects-${encodeURIComponent(className)}" data-class-subjects="${escapeHtml(className)}" placeholder="English, Mathematics, Science, Social Studies">${escapeHtml(appState.classSubjects[className] || '')}</textarea>
                     <small class="form-text">Separate subjects with commas or new lines.</small>
+                    ${appState.scheduleType === 'timetable' ? `
+                        <fieldset class="form-group double-period-options" data-double-period-options data-class-name="${escapeHtml(className)}">
+                            <legend class="form-label">Double-period subjects</legend>
+                            <small class="form-text">Selected subjects will occupy two adjacent teaching periods once in this timetable. Breaks will never split a pair.</small>
+                            <div data-double-period-choices></div>
+                        </fieldset>
+                    ` : ''}
                 </div>
             `).join('');
+            for (const className of classNames) {
+                renderDoublePeriodOptions(className, parseSubjectList(appState.classSubjects[className] || ''));
+            }
+        }
+
+        function renderDoublePeriodOptions(className, subjects) {
+            const container = Array.from(document.querySelectorAll('[data-double-period-options]'))
+                .find(item => item.dataset.className === className);
+            if (!container) return;
+
+            const selected = new Set((appState.doublePeriodSubjects[className] || [])
+                .map(subject => subject.toLocaleLowerCase()));
+            const choices = document.createElement('div');
+            choices.className = 'double-period-choices';
+            choices.innerHTML = subjects.length
+                ? subjects.map((subject, index) => `
+                    <label class="day-option" for="double-period-${encodeURIComponent(className)}-${index}">
+                        <input
+                            id="double-period-${encodeURIComponent(className)}-${index}"
+                            type="checkbox"
+                            data-double-period-subject
+                            value="${escapeHtml(subject)}"
+                            ${selected.has(subject.toLocaleLowerCase()) ? 'checked' : ''}>
+                        ${escapeHtml(subject)}
+                    </label>
+                `).join('')
+                : '<span class="form-text">Enter subjects above to choose double periods.</span>';
+            container.querySelector('[data-double-period-choices]').replaceChildren(choices);
         }
 
         // Save common subjects
@@ -3632,13 +5110,68 @@
 
         // Generate timetable
         function generateTimetable() {
-            const datesList = Array.from(
-                document.querySelectorAll('input[name="scheduleDay"]:checked')
-            ).map(input => input.value);
+            if (!requireActiveSubscription('full timetable generation')) return;
+            let datesList;
+            let assessmentDates = [];
             const classNames = appState.preparedClassNames;
+            const maxDoublePeriodsValue = document.getElementById('doublePeriodMaxPerDay').value;
+            const maxDoublePeriodsPerDay = Number(
+                maxDoublePeriodsValue
+            );
+            if (appState.scheduleType === 'timetable'
+                && (!maxDoublePeriodsValue
+                    || !Number.isInteger(maxDoublePeriodsPerDay)
+                    || maxDoublePeriodsPerDay < 0
+                    || maxDoublePeriodsPerDay > 10)) {
+                alert('Set the maximum double periods per class per day between 0 and 10.');
+                document.getElementById('doublePeriodMaxPerDay').focus();
+                return;
+            }
+            appState.doublePeriodMaxPerDay = maxDoublePeriodsPerDay;
+
+            if (appState.scheduleType === 'timetable') {
+                datesList = Array.from(
+                    document.querySelectorAll('input[name="scheduleDay"]:checked')
+                ).map(input => input.value);
+            } else {
+                assessmentDates = getAssessmentDatesFromForm();
+                if (!assessmentDates.length || assessmentDates.length > 60) {
+                    alert('Add between 1 and 60 assessment dates.');
+                    return;
+                }
+                const seenDates = new Set();
+                for (const slot of assessmentDates) {
+                    const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(slot.date);
+                    const parsedDate = match
+                        ? new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]))
+                        : null;
+                    if (!parsedDate
+                        || parsedDate.getFullYear() !== Number(match[1])
+                        || parsedDate.getMonth() !== Number(match[2]) - 1
+                        || parsedDate.getDate() !== Number(match[3])) {
+                        alert('Choose a valid calendar date for every assessment session.');
+                        return;
+                    }
+                    if (seenDates.has(slot.date)) {
+                        alert(`The date ${formatScheduleDate(slot.date)} is listed more than once.`);
+                        return;
+                    }
+                    seenDates.add(slot.date);
+                    if (!/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(slot.start)
+                        || !/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(slot.end)
+                        || slot.end <= slot.start) {
+                        alert(`Enter a valid start and end time for ${formatScheduleDate(slot.date)}. The end time must be later than the start time.`);
+                        return;
+                    }
+                }
+                assessmentDates.sort((first, second) => first.date.localeCompare(second.date));
+                datesList = assessmentDates.map(slot => slot.date);
+            }
 
             if (datesList.length === 0) {
-                alert('Select at least one teaching day.');
+                alert(appState.scheduleType === 'timetable'
+                    ? 'Select at least one teaching day.'
+                    : `Add at least one ${getScheduleTypeLabel().toLocaleLowerCase()} date.`);
                 return;
             }
             if (!classNames.length) {
@@ -3646,7 +5179,9 @@
                 return;
             }
             const daySchedules = appState.scheduleSettings?.daySchedules || {};
-            const missingScheduleDays = datesList.filter(day => !daySchedules[day]);
+            const missingScheduleDays = appState.scheduleType === 'timetable'
+                ? datesList.filter(day => !daySchedules[day])
+                : [];
             if (missingScheduleDays.length) {
                 alert(`Set school hours for every selected day before generating: ${missingScheduleDays.join(', ')}.`);
                 closeModal('generateModal');
@@ -3655,6 +5190,7 @@
             }
 
             const subjectsByClass = {};
+            const doublePeriodSubjectsByClass = {};
             for (const className of classNames) {
                 const input = Array.from(document.querySelectorAll('[data-class-subjects]'))
                     .find(element => element.dataset.classSubjects === className);
@@ -3666,43 +5202,95 @@
                 }
                 subjectsByClass[className] = subjects;
                 appState.classSubjects[className] = input.value;
+                const subjectNames = new Set(subjects.map(subject => subject.toLocaleLowerCase()));
+                doublePeriodSubjectsByClass[className] = appState.scheduleType === 'timetable'
+                    ? (appState.doublePeriodSubjects[className] || [])
+                        .filter(subject => subjectNames.has(subject.toLocaleLowerCase()))
+                    : [];
             }
 
-            const periodsByDay = Object.fromEntries(datesList.map(day => [
-                day,
-                buildSchoolPeriodSchedule(daySchedules[day])
-            ]));
+            if (appState.scheduleType !== 'timetable') {
+                const datesWithMissingSubjects = Object.entries(subjectsByClass)
+                    .filter(([, subjects]) => subjects.length > datesList.length)
+                    .map(([className]) => className);
+                if (datesWithMissingSubjects.length) {
+                    alert(`Add at least one assessment date for every subject in: ${datesWithMissingSubjects.join(', ')}.`);
+                    return;
+                }
+            }
+
+            const periodsByDay = appState.scheduleType === 'timetable'
+                ? Object.fromEntries(datesList.map(day => [
+                    day,
+                    buildSchoolPeriodSchedule(daySchedules[day])
+                ]))
+                : Object.fromEntries(assessmentDates.map(slot => [
+                    slot.date,
+                    [{
+                        start: slot.start,
+                        end: slot.end,
+                        name: appState.scheduleType === 'exams' ? 'Exam Session' : 'Test Session'
+                    }]
+                ]));
             const generatedSchedule = generateClassSchedules(
                 datesList,
                 subjectsByClass,
-                periodsByDay
+                periodsByDay,
+                doublePeriodSubjectsByClass,
+                appState.doublePeriodMaxPerDay
             );
             if (!generatedSchedule) {
-                alert('A clash-free timetable cannot be made from these subject lists: at least two classes would need the same subject in the same period. Add more distinct subjects to the affected classes, or prepare a smaller section, then try again.');
+                const hasDoublePeriodRequests = Object.values(doublePeriodSubjectsByClass)
+                    .some(subjects => subjects.length > 0);
+                alert(hasDoublePeriodRequests
+                    ? 'A clash-free timetable with the selected double periods could not be made. Lower the daily double-period limit, choose fewer double-period subjects, add more adjacent teaching periods, or prepare a smaller section, then try again.'
+                    : 'A clash-free timetable cannot be made from these subject lists: at least two classes would need the same subject in the same period. Add more distinct subjects to the affected classes, or prepare a smaller section, then try again.');
                 return;
             }
 
             appState.schedule = generatedSchedule.schedule;
             appState.subjectPool = subjectsByClass;
+            appState.doublePeriodSubjects = {
+                ...appState.doublePeriodSubjects,
+                ...doublePeriodSubjectsByClass
+            };
             appState.usedSubjectsPerDay = generatedSchedule.usedSubjectsPerDay;
             appState.datesList = datesList;
             appState.currentGradeLevel = classNames.length === 1 ? classNames[0] : `${classNames.length} classes`;
             appState.departmentSpecific = subjectsByClass;
             appState.timetableCountry = appState.country;
             appState.timetableMode = 'classes';
+            appState.assessmentDates = assessmentDates;
 
             updateSettingsDisplay();
             updateWorkflow();
             showTimetablePreview();
             closeModal('generateModal');
-            updateStatus(`Clash-free timetable generated for ${classNames.length} class${classNames.length === 1 ? '' : 'es'} across ${datesList.length} day${datesList.length === 1 ? '' : 's'}`);
+            const scheduleName = appState.scheduleType === 'timetable'
+                ? 'Clash-free timetable'
+                : `${getScheduleTypeLabel()} timetable`;
+            updateStatus(`${scheduleName} generated for ${classNames.length} class${classNames.length === 1 ? '' : 'es'} across ${datesList.length} date${datesList.length === 1 ? '' : 's'}`);
             saveToLocalStorage();
         }
 
-        function generateClassSchedules(datesList, subjectsByClass, periodsByDay) {
+        function generateClassSchedules(
+            datesList,
+            subjectsByClass,
+            periodsByDay,
+            doublePeriodSubjectsByClass = {},
+            maxDoublePeriodsPerDay = 2
+        ) {
             const classNames = Object.keys(subjectsByClass);
             const schedule = {};
             const usedSubjectsPerDay = {};
+            const doublePeriodAssignments = assignDoublePeriodPairs(
+                datesList,
+                classNames,
+                periodsByDay,
+                doublePeriodSubjectsByClass,
+                maxDoublePeriodsPerDay
+            );
+            if (!doublePeriodAssignments) return null;
 
             for (const day of datesList) {
                 const periods = periodsByDay[day];
@@ -3713,7 +5301,8 @@
                     usedSubjectsPerDay[day][className] = [];
                 }
 
-                for (const period of periods) {
+                for (let periodIndex = 0; periodIndex < periods.length; periodIndex++) {
+                    const period = periods[periodIndex];
                     const isBreak = period.name.includes('Break')
                         || period.name.includes('Lunch')
                         || period.name.includes('Fellowship');
@@ -3729,18 +5318,23 @@
                         continue;
                     }
 
-                    const unusedSubjectsByClass = Object.fromEntries(classNames.map(className => {
+                    const fixedAssignments = doublePeriodAssignments[day]?.[periodIndex] || {};
+                    const fixedSubjects = new Set(Object.values(fixedAssignments)
+                        .map(subject => subject.toLocaleLowerCase()));
+                    const availableClassNames = classNames.filter(className => !fixedAssignments[className]);
+                    const availableSubjectsByClass = Object.fromEntries(availableClassNames.map(className => {
                         const usedSubjects = new Set(usedSubjectsPerDay[day][className]
                             .map(subject => subject.toLocaleLowerCase()));
-                        const unusedSubjects = subjectsByClass[className]
-                            .filter(subject => !usedSubjects.has(subject.toLocaleLowerCase()));
-                        return [className, unusedSubjects.length ? unusedSubjects : subjectsByClass[className]];
+                        const compatibleSubjects = subjectsByClass[className].filter(subject =>
+                            !fixedSubjects.has(subject.toLocaleLowerCase()));
+                        const unusedSubjects = compatibleSubjects.filter(subject =>
+                            !usedSubjects.has(subject.toLocaleLowerCase()));
+                        return [className, unusedSubjects.length ? unusedSubjects : compatibleSubjects];
                     }));
-                    const assignments = assignSubjectsWithoutClashes(unusedSubjectsByClass)
-                        || assignSubjectsWithoutClashes(subjectsByClass);
+                    const assignments = assignSubjectsWithoutClashes(availableSubjectsByClass);
                     if (!assignments) return null;
                     for (const className of classNames) {
-                        const subject = assignments[className];
+                        const subject = fixedAssignments[className] || assignments[className];
                         schedule[day][className].push({
                             start: period.start,
                             end: period.end,
@@ -3753,6 +5347,72 @@
             }
 
             return { schedule, usedSubjectsPerDay };
+        }
+
+        function assignDoublePeriodPairs(
+            datesList,
+            classNames,
+            periodsByDay,
+            doublePeriodSubjectsByClass,
+            maxDoublePeriodsPerDay
+        ) {
+            const tasks = [];
+            for (const className of classNames) {
+                const eligibleSubjects = doublePeriodSubjectsByClass[className] || [];
+                const dailyCount = Math.min(maxDoublePeriodsPerDay, eligibleSubjects.length);
+                for (let dayIndex = 0; dayIndex < datesList.length; dayIndex++) {
+                    const day = datesList[dayIndex];
+                    const periods = periodsByDay[day] || [];
+                    for (let pairIndex = 0; pairIndex < dailyCount; pairIndex++) {
+                        const subject = eligibleSubjects[(dayIndex * dailyCount + pairIndex) % eligibleSubjects.length];
+                        const candidates = [];
+                        for (let periodIndex = 0; periodIndex < periods.length - 1; periodIndex++) {
+                            const first = periods[periodIndex];
+                            const second = periods[periodIndex + 1];
+                            const firstIsTeaching = !/Break|Lunch|Fellowship/.test(first.name);
+                            const secondIsTeaching = !/Break|Lunch|Fellowship/.test(second.name);
+                            if (firstIsTeaching && secondIsTeaching && first.end === second.start) {
+                                candidates.push({ day, periodIndex });
+                            }
+                        }
+                        if (!candidates.length) return null;
+                        tasks.push({ className, subject, candidates: shuffleArray(candidates) });
+                    }
+                }
+            }
+
+            tasks.sort((first, second) => first.candidates.length - second.candidates.length);
+            const occupiedClassSlots = new Set();
+            const occupiedSubjectSlots = new Set();
+            const assignments = {};
+            for (const task of tasks) {
+                let placed = false;
+                for (const candidate of task.candidates) {
+                    const slotKeys = [candidate.periodIndex, candidate.periodIndex + 1].map(index => ({
+                        index,
+                        classKey: `${candidate.day}\u0000${task.className}\u0000${index}`,
+                        subjectKey: `${candidate.day}\u0000${index}\u0000${task.subject.toLocaleLowerCase()}`
+                    }));
+                    if (slotKeys.some(slot =>
+                        occupiedClassSlots.has(slot.classKey)
+                        || occupiedSubjectSlots.has(slot.subjectKey)
+                    )) {
+                        continue;
+                    }
+
+                    for (const slot of slotKeys) {
+                        occupiedClassSlots.add(slot.classKey);
+                        occupiedSubjectSlots.add(slot.subjectKey);
+                        if (!assignments[candidate.day]) assignments[candidate.day] = {};
+                        if (!assignments[candidate.day][slot.index]) assignments[candidate.day][slot.index] = {};
+                        assignments[candidate.day][slot.index][task.className] = task.subject;
+                    }
+                    placed = true;
+                    break;
+                }
+                if (!placed) return null;
+            }
+            return assignments;
         }
 
         function assignSubjectsWithoutClashes(subjectsByClass) {
@@ -3770,12 +5430,14 @@
             const subjectOwners = new Map();
             const assignedSubjects = new Map();
 
-            function assignClass(className, visitedSubjects) {
+            function assignClass(className, visitedSubjects, visitedClasses) {
+                if (visitedClasses.has(className)) return false;
+                visitedClasses.add(className);
                 for (const candidate of candidates[className]) {
                     if (visitedSubjects.has(candidate.key)) continue;
                     visitedSubjects.add(candidate.key);
                     const previousClass = subjectOwners.get(candidate.key);
-                    if (!previousClass || assignClass(previousClass, visitedSubjects)) {
+                    if (!previousClass || assignClass(previousClass, visitedSubjects, visitedClasses)) {
                         subjectOwners.set(candidate.key, className);
                         assignedSubjects.set(className, candidate.subject);
                         return true;
@@ -3785,7 +5447,7 @@
             }
 
             for (const className of classesToAssign) {
-                if (!assignClass(className, new Set())) return null;
+                if (!assignClass(className, new Set(), new Set())) return null;
             }
             return Object.fromEntries(assignedSubjects);
         }
@@ -3969,6 +5631,7 @@
 
         // View timetable
         function viewTimetable() {
+            if (!requireActiveSubscription('the full timetable')) return;
             if (!appState.schedule || Object.keys(appState.schedule).length === 0) {
                 alert('📭 No timetable has been generated yet.');
                 updateStatus('ℹ️ No timetable data available');
@@ -4021,13 +5684,13 @@
             const departmentsInSchedule = Object.keys(appState.schedule[firstDay]);
 
             if (appState.timetableMode === 'classes') {
-                content += `<h3>${escapeHtml(appState.timetableCountry || appState.country)} school timetable</h3>`;
-                content += `<p>${escapeHtml(appState.currentGradeLevel)} · Subject clashes are prevented across classes for each period.</p>`;
+                content += `<h3>${escapeHtml(appState.timetableCountry || appState.country)} ${escapeHtml(getScheduleTypeLabel().toLocaleLowerCase())} timetable</h3>`;
+                content += `<p>${escapeHtml(appState.currentGradeLevel)} · Subject clashes are prevented across classes for each session.</p>`;
                 for (const className of departmentsInSchedule) {
                     content += `<h3>${escapeHtml(className)}</h3>`;
                     content += `<p><strong>Subjects:</strong> ${(appState.departmentSpecific[className] || []).map(escapeHtml).join(', ')}</p>`;
                     for (const day of appState.datesList) {
-                        content += `<h4>${escapeHtml(day)}</h4>`;
+                        content += `<h4>${escapeHtml(formatScheduleDate(day))}</h4>`;
                         content += '<div class="table-container"><table class="table"><thead><tr><th>Time</th><th>Period</th><th>Subject</th></tr></thead><tbody>';
                         for (const period of appState.schedule[day][className]) {
                             const subjectClass = period.subject.includes('BREAK') ? 'break-period' : 'department-subject';
@@ -4057,7 +5720,7 @@
                 
                 // Show schedule for first day as example
                 const firstDayKey = Object.keys(appState.schedule)[0];
-                content += `<h4>Sample Day: ${escapeHtml(firstDayKey)}</h4>`;
+                content += `<h4>Sample Day: ${escapeHtml(formatScheduleDate(firstDayKey))}</h4>`;
                 content += '<div class="table-container"><table class="table"><thead><tr><th>Time</th><th>Period</th><th>Subject</th></tr></thead><tbody>';
                 
                 for (const period of appState.schedule[firstDayKey]['General']) {
@@ -4205,6 +5868,7 @@
 
         // Show timetable preview
         function showTimetablePreview() {
+            if (!requireActiveSubscription('the full timetable')) return;
             const previewDiv = document.getElementById('timetablePreview');
             const previewContent = document.getElementById('previewContent');
             
@@ -4224,7 +5888,7 @@
             
             const sampleDept = departments[0];
             
-            let content = `<h4>Preview: ${escapeHtml(firstDay)} - ${escapeHtml(sampleDept)}${appState.timetableMode === 'classes' ? ' class' : ' Department'}</h4>`;
+            let content = `<h4>${escapeHtml(getScheduleTypeLabel())} preview: ${escapeHtml(formatScheduleDate(firstDay))} - ${escapeHtml(sampleDept)}${appState.timetableMode === 'classes' ? ' class' : ' Department'}</h4>`;
             content += '<div class="table-container"><table class="table"><thead><tr><th>Time</th><th>Period</th><th>Subject</th></tr></thead><tbody>';
             
             // Show first 5 periods
@@ -4250,6 +5914,7 @@
 
         // Show statistics
         function showStatistics() {
+            if (!requireActiveSubscription('timetable reports')) return;
             if (!appState.schedule || Object.keys(appState.schedule).length === 0) {
                 alert('No timetable data available yet.');
                 return;
@@ -4260,7 +5925,7 @@
             const departments = Object.keys(appState.schedule[firstDay]);
             
             let statsText = `<h3>📊 TIMETABLE STATISTICS 📊</h3><hr>`;
-            statsText += `<p><strong>Total Days:</strong> ${totalDays}</p>`;
+            statsText += `<p><strong>${appState.scheduleType === 'timetable' ? 'Teaching days' : 'Assessment dates'}:</strong> ${totalDays}</p>`;
             statsText += `<p><strong>${appState.timetableMode === 'classes' ? 'Classes' : 'Departments'}:</strong> ${departments.length}</p>`;
             
             statsText += `<p><strong>Common Subjects (${appState.commonSubjects.length}):</strong><br>`;
@@ -4344,6 +6009,7 @@
 
         // Check daily variation
         function checkDailyVariation() {
+            if (!requireActiveSubscription('timetable reports')) return;
             if (!appState.schedule || appState.datesList.length < 2) {
                 alert('Need at least 2 days to check variation.');
                 return;
@@ -4383,7 +6049,7 @@
                     const variationPct = minLen > 0 ? 100 - (sameCount / minLen * 100) : 100;
                     const changedCount = minLen - sameCount;
                     
-                    variationReport += `<p><strong>${day1} → ${day2}:</strong></p>`;
+                    variationReport += `<p><strong>${formatScheduleDate(day1)} → ${formatScheduleDate(day2)}:</strong></p>`;
                     variationReport += `<p>Changed subjects: ${changedCount}/${minLen} (${variationPct.toFixed(0)}% variation)</p>`;
                     
                     if (variationPct < 30) {
@@ -4404,6 +6070,7 @@
 
         // Save timetable to file
         function saveTimetable() {
+            if (!requireActiveSubscription('timetable exports')) return;
             if (!appState.schedule || Object.keys(appState.schedule).length === 0) {
                 updateStatus('Generate a timetable before exporting.');
                 return;
@@ -4414,7 +6081,7 @@
                 const safeText = /^[\t\r ]*[=+\-@]/.test(text) ? `'${text}` : text;
                 return `"${safeText.replace(/"/g, '""')}"`;
             };
-            const rows = [['School', 'Country', 'Class', 'Day', 'Start time', 'End time', 'Period', 'Subject']];
+            const rows = [['School', 'Country', 'Class', appState.scheduleType === 'timetable' ? 'Day' : 'Date', 'Start time', 'End time', 'Period', 'Subject']];
 
             for (const day of appState.datesList) {
                 for (const [department, periods] of Object.entries(appState.schedule[day] || {})) {
@@ -4438,16 +6105,17 @@
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
-            a.download = `timetable_${new Date().toISOString().slice(0, 10)}.csv`;
+            a.download = `${getScheduleTypeLabel().toLocaleLowerCase()}_timetable_${new Date().toISOString().slice(0, 10)}.csv`;
             document.body.appendChild(a);
             a.click();
             document.body.removeChild(a);
             window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-            updateStatus(`CSV exported with ${rows.length - 1} timetable periods.`);
+            updateStatus(`CSV exported with ${rows.length - 1} ${getScheduleTypeLabel().toLocaleLowerCase()} sessions.`);
         }
 
         // Print timetable
         function printTimetable() {
+            if (!requireActiveSubscription('timetable printing')) return;
             if (!appState.schedule || Object.keys(appState.schedule).length === 0) {
                 alert('No timetable to print.');
                 return;
@@ -4466,6 +6134,10 @@
             const schoolName = activeSchoolProfile?.school_name || 'School';
             const schoolLogo = activeSchoolProfile?.school_logo_url || '';
             const country = appState.timetableCountry || appState.country || '';
+            const scheduleLabel = getScheduleTypeLabel();
+            const scheduleTitle = appState.scheduleType === 'timetable'
+                ? 'School Timetable'
+                : `${scheduleLabel} Timetable`;
             const groupLabel = appState.timetableMode === 'classes' ? 'Class' : 'Department';
             const generatedDate = new Date().toLocaleDateString();
             const logoMarkup = schoolLogo
@@ -4503,7 +6175,7 @@
 
                     tableRows += `
                         <tr>
-                            <th class="day-cell" scope="row">${escapeHtml(day)}</th>
+                            <th class="day-cell" scope="row">${escapeHtml(formatScheduleDate(day))}</th>
                             ${cells}
                         </tr>
                     `;
@@ -4527,18 +6199,18 @@
                                 ${logoMarkup}
                                 <div>
                                     <h1 class="school-name">${escapeHtml(schoolName)}</h1>
-                                    <p class="school-caption">Weekly school schedule</p>
+                                    <p class="school-caption">${escapeHtml(scheduleLabel)} schedule</p>
                                 </div>
                             </div>
                             <div class="title-block">
-                                <h2>School Timetable</h2>
+                                <h2>${escapeHtml(scheduleTitle)}</h2>
                                 <p>${escapeHtml(country || 'Weekly schedule')} · ${departments.length} ${groupLabel.toLowerCase()}${departments.length === 1 ? '' : 's'} · ${days.length} day${days.length === 1 ? '' : 's'}${pageRange}</p>
                             </div>
                         </header>
                         <table>
                             <thead>
                                 <tr>
-                                    <th class="day-heading" scope="col">Day</th>
+                                    <th class="day-heading" scope="col">${appState.scheduleType === 'timetable' ? 'Day' : 'Date'}</th>
                                     ${classHeadings}
                                 </tr>
                             </thead>
@@ -4549,7 +6221,7 @@
                             <span class="footer-rule"></span>
                             <span>Generated ${escapeHtml(generatedDate)}</span>
                             <span class="footer-rule"></span>
-                            <span>Weekly Timetable</span>
+                            <span>${escapeHtml(scheduleTitle)}</span>
                         </footer>
                     </main>
                 `);
@@ -4561,7 +6233,7 @@
                 <head>
                     <meta charset="UTF-8">
                     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-                    <title>${escapeHtml(schoolName)} — School Timetable</title>
+                    <title>${escapeHtml(schoolName)} — ${escapeHtml(scheduleTitle)}</title>
                     <style>
                         @page { size: landscape; margin: 8mm; }
                         * { box-sizing: border-box; }
@@ -4702,7 +6374,7 @@
 
         // Clear timetable
         function clearTimetable() {
-            if (confirm('Are you sure you want to clear ALL timetable data?\nThis will remove:\n- Generated timetables\n- Common subjects\n- Class and department subjects')) {
+            if (confirm('Are you sure you want to clear ALL timetable data?\nThis will remove:\n- Regular, exam, and test schedules\n- Common subjects\n- Class and department subjects')) {
                 appState.schedule = {};
                 appState.commonSubjects = [];
                 appState.departmentSpecific = {};
@@ -4710,19 +6382,27 @@
                 appState.classArmCounts = {};
                 appState.preparedClassNames = [];
                 appState.datesList = [];
+                appState.doublePeriodSubjects = {};
+                appState.doublePeriodMaxPerDay = 2;
                 appState.subjectPool = {};
                 appState.usedSubjectsPerDay = {};
                 appState.currentGradeLevel = '';
                 appState.timetableCountry = '';
                 appState.timetableMode = '';
+                appState.scheduleType = 'timetable';
+                appState.assessmentDates = [];
                 
                 updateSettingsDisplay();
                 updateWorkflow();
+                updateScheduleDisplayLabels();
                 updateStatus('🗑️ All data cleared successfully!');
                 document.getElementById('timetablePreview').style.display = 'none';
                 
                 try {
                     localStorage.removeItem(`timetableData:${activeUser.id}`);
+                    localStorage.removeItem(`assessmentTimetableData:exams:${activeUser.id}`);
+                    localStorage.removeItem(`assessmentTimetableData:test:${activeUser.id}`);
+                    localStorage.removeItem(`timetableSettings:${activeUser.id}`);
                     alert('All timetable data has been cleared.');
                 } catch (error) {
                     console.error('Unable to clear saved timetable data:', error);
@@ -4754,7 +6434,8 @@
             const settingsDisplay = document.getElementById('settingsDisplay');
             if (appState.timetableMode === 'classes') {
                 const classCount = Object.keys(appState.schedule[appState.datesList[0]] || {}).length;
-                settingsDisplay.textContent = `${appState.timetableCountry || appState.country} · ${classCount} class${classCount === 1 ? '' : 'es'} · ${appState.datesList.length} teaching days · Subject clashes prevented across classes.`;
+                const dayLabel = appState.scheduleType === 'timetable' ? 'teaching days' : 'assessment dates';
+                settingsDisplay.textContent = `${appState.timetableCountry || appState.country} · ${classCount} class${classCount === 1 ? '' : 'es'} · ${appState.datesList.length} ${dayLabel} · Subject clashes prevented across classes.`;
                 return;
             }
             if (!appState.timetableMode && !Object.keys(appState.schedule).length
@@ -4776,7 +6457,10 @@
 
         function updateWorkflow() {
             const hasSchedule = Object.keys(appState.schedule).length > 0;
-            document.getElementById('workflowStatus').textContent = hasSchedule ? 'Schedule ready' : 'No schedule yet';
+            const label = getScheduleTypeLabel();
+            document.getElementById('workflowStatus').textContent = hasSchedule
+                ? `${label} schedule ready`
+                : `No ${label.toLocaleLowerCase()} schedule yet`;
         }
 
         // Save to localStorage
@@ -4795,14 +6479,28 @@
                 datesList: appState.datesList,
                 subjectPool: appState.subjectPool,
                 usedSubjectsPerDay: appState.usedSubjectsPerDay,
+                doublePeriodSubjects: appState.doublePeriodSubjects,
                 currentGradeLevel: appState.currentGradeLevel,
                 country: appState.country,
                 timetableCountry: appState.timetableCountry,
-                timetableMode: appState.timetableMode
+                timetableMode: appState.timetableMode,
+                scheduleType: appState.scheduleType,
+                assessmentDates: appState.assessmentDates,
+                doublePeriodMaxPerDay: appState.doublePeriodMaxPerDay
+            };
+            const sharedSettings = {
+                commonSubjects: appState.commonSubjects,
+                departmentSpecific: appState.departmentSpecific,
+                classSubjects: appState.classSubjects,
+                classArmCounts: appState.classArmCounts,
+                doublePeriodSubjects: appState.doublePeriodSubjects,
+                doublePeriodMaxPerDay: appState.doublePeriodMaxPerDay,
+                country: appState.country
             };
 
             try {
-                localStorage.setItem(`timetableData:${activeUser.id}`, JSON.stringify(dataToSave));
+                localStorage.setItem(getScheduleStorageKey(), JSON.stringify(dataToSave));
+                localStorage.setItem(`timetableSettings:${activeUser.id}`, JSON.stringify(sharedSettings));
                 return true;
             } catch (error) {
                 console.error('Unable to save timetable data to browser storage:', error);
@@ -4847,48 +6545,64 @@
                 }
                 updateSchoolScheduleSummary();
 
-                const savedData = localStorage.getItem(`timetableData:${activeUser.id}`);
-                if (!savedData) {
-                    if (scheduleSettingsError) {
-                        updateStatus('Saved school hours could not be loaded. Set your school hours again before generating.');
+                appState.scheduleType = 'timetable';
+                const savedData = localStorage.getItem(getScheduleStorageKey('timetable'));
+                let data = {};
+                if (savedData) {
+                    data = JSON.parse(savedData);
+                    if (!data || typeof data !== 'object' || Array.isArray(data)) {
+                        throw new Error('Saved timetable data has an invalid format.');
                     }
-                    return;
+                    applySavedScheduleData(data);
+                    appState.commonSubjects = Array.isArray(data.commonSubjects) ? data.commonSubjects : [];
+                    appState.departmentSpecific = data.departmentSpecific && typeof data.departmentSpecific === 'object'
+                        ? data.departmentSpecific
+                        : {};
+                    appState.classSubjects = data.classSubjects && typeof data.classSubjects === 'object'
+                        ? data.classSubjects
+                        : {};
+                    appState.classArmCounts = data.classArmCounts && typeof data.classArmCounts === 'object'
+                        ? data.classArmCounts
+                        : {};
+                } else {
+                    resetActiveScheduleData();
                 }
-
-                const data = JSON.parse(savedData);
-                if (!data || typeof data !== 'object' || Array.isArray(data)) {
-                    throw new Error('Saved timetable data has an invalid format.');
-                }
-
-                appState.schedule = data.schedule && typeof data.schedule === 'object' ? data.schedule : {};
-                appState.commonSubjects = Array.isArray(data.commonSubjects) ? data.commonSubjects : [];
-                appState.departmentSpecific = data.departmentSpecific && typeof data.departmentSpecific === 'object'
-                    ? data.departmentSpecific
-                    : {};
-                appState.classSubjects = data.classSubjects && typeof data.classSubjects === 'object'
-                    ? data.classSubjects
-                    : {};
-                appState.classArmCounts = data.classArmCounts && typeof data.classArmCounts === 'object'
-                    ? data.classArmCounts
-                    : {};
                 appState.preparedClassNames = [];
-                appState.datesList = Array.isArray(data.datesList) ? data.datesList : [];
-                appState.subjectPool = data.subjectPool && typeof data.subjectPool === 'object' ? data.subjectPool : {};
-                appState.usedSubjectsPerDay = data.usedSubjectsPerDay && typeof data.usedSubjectsPerDay === 'object'
-                    ? data.usedSubjectsPerDay
-                    : {};
-                appState.currentGradeLevel = typeof data.currentGradeLevel === 'string' ? data.currentGradeLevel : '';
                 appState.country = typeof data.country === 'string' ? data.country : '';
-                appState.timetableMode = typeof data.timetableMode === 'string' ? data.timetableMode : '';
-                appState.timetableCountry = typeof data.timetableCountry === 'string'
-                    ? data.timetableCountry
-                    : appState.timetableMode === 'classes' ? appState.country : '';
+                const savedSharedSettings = localStorage.getItem(`timetableSettings:${activeUser.id}`);
+                if (savedSharedSettings) {
+                    const shared = JSON.parse(savedSharedSettings);
+                    if (!shared || typeof shared !== 'object' || Array.isArray(shared)) {
+                        throw new Error('Saved school timetable settings have an invalid format.');
+                    }
+                    if (Array.isArray(shared.commonSubjects)) appState.commonSubjects = shared.commonSubjects;
+                    if (shared.departmentSpecific && typeof shared.departmentSpecific === 'object') {
+                        appState.departmentSpecific = shared.departmentSpecific;
+                    }
+                    if (shared.classSubjects && typeof shared.classSubjects === 'object') {
+                        appState.classSubjects = shared.classSubjects;
+                    }
+                    if (shared.classArmCounts && typeof shared.classArmCounts === 'object') {
+                        appState.classArmCounts = shared.classArmCounts;
+                    }
+                    if (shared.doublePeriodSubjects && typeof shared.doublePeriodSubjects === 'object') {
+                        appState.doublePeriodSubjects = shared.doublePeriodSubjects;
+                    }
+                    if (Number.isInteger(shared.doublePeriodMaxPerDay)
+                        && shared.doublePeriodMaxPerDay >= 0
+                        && shared.doublePeriodMaxPerDay <= 10) {
+                        appState.doublePeriodMaxPerDay = shared.doublePeriodMaxPerDay;
+                    }
+                    if (typeof shared.country === 'string') appState.country = shared.country;
+                }
+                appState.timetableCountry = appState.timetableCountry || appState.country;
                 document.getElementById('schoolCountry').value = getClassLevels(appState.country).length ? appState.country : '';
                 if (!document.getElementById('schoolCountry').value && appState.country) {
                     appState.country = '';
                 }
                 updateCountrySelection(false);
 
+                updateScheduleDisplayLabels();
                 if (Object.keys(appState.schedule).length > 0) {
                     showTimetablePreview();
                     updateStatus(scheduleSettingsError

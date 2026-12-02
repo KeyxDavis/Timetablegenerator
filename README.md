@@ -1,77 +1,88 @@
 # School Timetable Generator
 
-A browser-based timetable generator with Supabase email/password authentication, private school profiles and logos, timetable previews, CSV export, and print support.
-
-## Prepare a school timetable
-
-After signing in, select your country to load the matching class names. Nigeria uses Primary 1–6, JS1–3, and SS1–3; the other listed countries use Grade 1–12. Prepare one selected class, the primary section, junior secondary, senior secondary, all secondary classes, or all classes. Before entering subjects, set the number of arms for each selected grade. Each arm becomes a separate class with its own subject list. Choose the teaching days before generating.
-
-For multi-class timetables, the generator assigns different subjects to each class during the same teaching period. If the class subject lists do not allow a clash-free assignment, generation stops and asks you to add distinct subject choices or prepare a smaller section. Timetables and subject lists are saved in browser storage for the signed-in user on that device.
-
-Use **Set school hours** to configure each weekday separately: choose its school start time, number of lessons, each lesson's duration, and any short breaks or lunch with their placement and duration. No lesson times, durations, or breaks are pre-filled; configure and save hours for each teaching day you select before generating a timetable. The generator uses that day's schedule and shuffles subjects into its lesson slots. Schedule settings are saved separately for each signed-in user in that browser and are retained when timetable data is cleared.
-
-Use **Print** for a school-branded weekly timetable with days as rows and classes or departments as columns. Timetables with more than three classes continue on additional sheets to keep the schedule readable. In the print dialog, choose landscape orientation for the intended layout.
-
-The in-app timetable assistant provides local, rule-based help for setup, class arms, school hours, subjects, and clash-free generation. It does not send questions or school data to an external AI service.
-
-## Supabase setup
-
-1. Create a Supabase project.
-2. In the Supabase SQL Editor, run [`supabase/setup.sql`](./supabase/setup.sql). This creates the school profile table, a private school-logo bucket, and per-user row/storage policies.
-3. Copy your project's **Project URL** and **publishable key** (the `anon` key on older projects) into [`supabase-config.js`](./supabase-config.js). The browser key is public by design; never put a `service_role` or secret key in this app.
-4. In **Authentication → URL Configuration**, set the Site URL to your hosted site URL. Add your local development URL (for example `http://localhost:8000/**`) and deployed URL to the Redirect URLs list.
-5. In **Authentication → Providers → Email**, enable email/password sign-in. If email confirmation is enabled, configure email delivery and have users confirm their address before signing in.
-
-Users create an account from the sign-in screen. On their first successful sign-in, they must enter their school name and upload a PNG, JPG, or WebP logo (maximum 2 MB). Their profile and logo are saved to Supabase and can be updated later using **School profile**. Sign-in sessions persist across page reloads until the user signs out.
+A browser-based timetable generator served by a Flask application. The website uses the local Flask/SQLite backend for school sessions, profiles, logos, subscription requests, and builder access. It does not require Google sign-in or Supabase.
 
 ## Run locally
 
-There are now two layers in this project:
+Install the Python dependencies:
 
-1. The static browser timetable app remains available via the legacy entry point.
-2. A new Flask SaaS backend foundation is available for tenant-aware school management, subscriptions, classes, teachers, subjects, and timetable versions.
+```powershell
+py -m pip install -r requirements.txt
+```
 
-Run the static app:
+Configure builder dashboard credentials in the same PowerShell window where you will run the app:
+
+```powershell
+$env:BUILDER_ADMIN_EMAIL = "your-admin@example.com"
+$env:BUILDER_ADMIN_PASSWORD = "choose-a-strong-password"
+```
+
+Start the web app and API using the project's usual launcher:
 
 ```powershell
 py time_table_generator.py
 ```
 
-By default, the app is available at `http://127.0.0.1:8000`.
+The launcher opens [http://127.0.0.1:5000](http://127.0.0.1:5000). Alternatively, run `py school_saas_backend.py` to start the same Flask app without automatically opening a browser. Do not use `py -m http.server` or open `index.html` directly; the frontend and API must be served from Flask. Use `py time_table_generator.py --desktop` only for the legacy desktop interface.
 
-Run the SaaS backend:
+The backend creates `school_saas.db` and a local session-signing key on first run. Keep both files private and back them up. The key is ignored by Git. School accounts use a login-free, persistent browser session; clearing browser data or switching devices creates a new school account.
 
-```powershell
-py school_saas_backend.py
+## School setup and timetables
+
+Schools can open a fixed sample timetable demo without an account. The demo cannot generate or edit timetables and does not include quality settings or the assistant. An active subscription is required to enter the full app. Subscribers can add their school name and PNG, JPG, or WebP logo (up to 2 MB) from **School profile**, select a country and classes, configure school hours, and generate timetables. During timetable setup, they can mark subjects as eligible for double periods and set a daily limit per class. Selected subjects are rotated across teaching days and placed in two adjacent teaching periods, without a break between them. Timetables and schedule settings remain in that browser's local storage; they are not synchronized between devices.
+
+## Subscription requests and builder dashboard
+
+Schools can request the **$2 monthly** or **$20 yearly** plan from the subscription screen. An active plan unlocks the full app; pending, expired, or ended plans do not. Approximate local-currency amounts are shown for Nigeria, Ghana, Kenya, South Africa, and the UK, based on fixed estimated exchange rates; USD remains the plan price, and the builder confirms the final transfer amount. Other countries continue to see the USD price. The app does not collect payment; the builder reviews requests and activates plans manually.
+
+Each plan also has a **Can’t pay online? Pay via transfer / WhatsApp us** option. It creates a pending plan request and opens a WhatsApp message to the builder (`2348081311511`) with the plan and school account details. The school and builder arrange the transfer in WhatsApp; the builder verifies receipt, records it, and manually activates the request from Builders View. A WhatsApp message or transfer claim is not proof of payment.
+
+The public welcome page offers school entry and the sample demo. Builder sign-in is available at `http://127.0.0.1:5000/builder` locally (or your deployed site's `/builder` URL); it is not linked from the public page. After signing in, only the builder sees the **Builders View** menu. It lists schools, recent account/profile/subscription/access activities, and lets the builder block or restore a school and activate or end a requested plan.
+
+Payments are still handled outside the app. In Builders View, record each payment after it is received; the payment report shows logged receipts by school and totals by currency. Those figures are only as complete as the entries recorded here and are not automatically verified against a bank or payment provider. Timetable data itself stays in each school's browser and is not included in the global activity feed. Blocking is enforced by the backend on account requests and checked by active browser sessions periodically. Since school entry is anonymous, someone can clear browser data and create another account.
+
+For an internet-facing deployment, host this Flask app on a Python-capable server with persistent disk storage for SQLite. Use HTTPS, set a long random `SECRET_KEY` and the builder credentials in the server's environment, and set `SESSION_COOKIE_SECURE=true`. Do not expose the Flask development server directly to the public internet; use a production WSGI server and appropriate reverse proxy.
+
+### Azure App Service (Linux)
+
+For a small, single-instance deployment, create a Linux App Service using a supported Python runtime and deploy this repository. Set the startup command to:
+
+```bash
+gunicorn --bind=0.0.0.0 --workers=1 wsgi:app
 ```
 
-The backend API listens on `http://127.0.0.1:5000` by default.
+`wsgi.py` initializes the database for the production server. Configure these App Service environment variables:
 
-The backend creates a local SQLite database automatically on first start: `school_saas.db`.
+- `SCHOOL_SAAS_DB_PATH=/home/data/school_saas.db` — stores SQLite under App Service's persistent `/home` storage; the app creates the containing directory.
+- `SECRET_KEY` — a long, randomly generated secret. Set this in App Service settings, never in source control.
+- `FLASK_ENV=production` — requires `SECRET_KEY` to be set.
+- `BUILDER_ADMIN_EMAIL` and `BUILDER_ADMIN_PASSWORD` — credentials for the builder dashboard.
+- `SESSION_COOKIE_SECURE=true` — sends session cookies only over HTTPS.
 
-You can test the API with endpoints such as:
+Keep the app to one instance while using SQLite, confirm persistent storage is enabled, and arrange database backups. SQLite data on one instance is not suitable for scaling out or high availability; use a managed database such as PostgreSQL for that. Timetable schedules remain in each user's browser storage and do not synchronize across devices.
 
-- `GET /api/health`
-- `POST /api/auth/register-school`
-- `POST /api/auth/login`
-- `GET /api/plans`
-- `GET /api/classes`
-- `POST /api/classes`
+## Timetable features
 
-The app must be served over HTTP; Supabase authentication and email redirects are not supported reliably from a `file://` URL. You can also use `py -m http.server 8000` if you only need to serve the static files.
+- Generate timetables for one class or multiple school sections.
+- Configure school start time, lesson durations, and breaks separately for each weekday.
+- Generate separate exam and test schedules.
+- Preview, print, and export timetables as CSV.
+- Use the local rule-based timetable assistant; it does not send school data to an AI service.
 
-If you want to test the timetable workflow without configuring Supabase, use the `Continue in demo mode` button on the sign-in screen or open `http://localhost:8000/?demo=1`. Demo mode stores its timetable locally in the browser and lets you test the country, class, and clash-aware timetable flow immediately.
+The Flask backend also exposes tenant-aware APIs for schools, classes, teachers, subjects, school settings, and timetable versions. `GET /api/health` reports server/database availability.
 
-## Deploy
+### Deploying from GitHub to Vercel with Supabase
 
-This is a static site with no build step or application server. To deploy it with Vercel:
+Vercel runs Flask as a Python Function, so the existing `wsgi.py` is the app entry point. Production data must use Supabase PostgreSQL; Vercel's function filesystem is not persistent, so do not deploy with the local SQLite database.
 
-1. Import the app's GitHub repository into Vercel and select the `Other` framework preset.
-2. Leave the root directory as the repository root, and leave the build command and output directory empty.
-3. Deploy. Vercel serves `index.html` from the repository root; the legacy `Timetable.html` address redirects to it.
+1. In Supabase, run [`supabase/migrations/20261116170000_timetable_app_schema.sql`](./supabase/migrations/20261116170000_timetable_app_schema.sql) in the SQL Editor. This creates the app's tables in the private `timetable` schema, separate from the existing public Supabase tables.
+2. Push this repository to GitHub and import it from [Vercel](https://vercel.com/new). Use the repository root and let Vercel detect the Flask app; no build command or output directory is needed.
+3. In Vercel Project Settings, add these environment variables for Preview and Production:
+   - `DATABASE_URL` — the Supabase PostgreSQL connection string. Use the Supabase pooler connection string for serverless deployments; keep it secret.
+   - `SECRET_KEY` — a long random secret, kept out of GitHub.
+   - `FLASK_ENV=production`
+   - `SESSION_COOKIE_SECURE=true`
+   - `BUILDER_ADMIN_EMAIL` and `BUILDER_ADMIN_PASSWORD`
+4. Deploy and verify `https://<your-project>.vercel.app/api/health` returns `status: ok` and `database: Supabase PostgreSQL`.
 
-The `.vercelignore` file keeps the unused Python backend, local SQLite database, and setup SQL out of the website deployment. The `.gitignore` file also prevents the local database and Python cache files from being committed. Configure Supabase authentication with the deployed site URL as described above.
-
-## Data and privacy
-
-Supabase stores user accounts, school names, and private school logos. Row-level security and storage policies restrict each account to its own profile and logo. Generated timetable data remains in browser local storage, isolated by signed-in user on that device; it is not synced across devices. Users can export their timetable as CSV.
+Vercel deploys GitHub pushes automatically. The application database stays in Supabase; files under `supabase/functions/` are Supabase Edge Functions and are not deployed by Vercel. Timetable schedules remain in each user's browser storage and do not synchronize across devices.

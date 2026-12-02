@@ -1,6 +1,4 @@
 import argparse
-from functools import partial
-from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 import tkinter as tk
 from tkinter import messagebox, simpledialog, ttk, filedialog
 import random
@@ -8,7 +6,6 @@ from datetime import datetime
 import os
 import json
 import sys
-from pathlib import Path
 import webbrowser
 
 
@@ -2756,8 +2753,8 @@ def main():
     parser.add_argument(
         "--port",
         type=int,
-        default=8000,
-        help="web server port (default: 8000; use 0 to select an available port)",
+        default=5000,
+        help="web server port (default: 5000)",
     )
     parser.add_argument(
         "--no-browser",
@@ -2770,24 +2767,20 @@ def main():
         run_desktop_app()
         return
 
-    app_directory = Path(__file__).resolve().parent
-    handler = partial(SimpleHTTPRequestHandler, directory=str(app_directory))
-    server = ThreadingHTTPServer((args.host, args.port), handler)
-    address, port = server.server_address[:2]
-    display_address = f"[{address}]" if ":" in address else address
-    url = f"http://{display_address}:{port}/"
+    from school_saas_backend import app as web_app, init_db
 
+    init_db()
+    display_address = f"[{args.host}]" if ":" in args.host else args.host
+    url = f"http://{display_address}:{args.port}/"
     print(f"Timetable Generator is running at {url}")
     print("Press Ctrl+C to stop the server.")
     if not args.no_browser:
         webbrowser.open(url)
 
     try:
-        server.serve_forever()
+        web_app.run(host=args.host, port=args.port, debug=False, use_reloader=False)
     except KeyboardInterrupt:
         print("\nStopping the timetable web server.")
-    finally:
-        server.server_close()
 
 
 if __name__ == "__main__":

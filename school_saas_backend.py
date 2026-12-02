@@ -1,25 +1,119 @@
+import base64
+import binascii
 import json
 import os
+import re
+import secrets
 import sqlite3
+import uuid
 from datetime import datetime, timedelta
+from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 from functools import wraps
 
-from flask import Flask, g, jsonify, request, session
+from flask import Flask, g, jsonify, request, send_from_directory, session
 from werkzeug.security import check_password_hash, generate_password_hash
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-DB_PATH = os.path.join(BASE_DIR, "school_saas.db")
+DB_PATH = os.environ.get("SCHOOL_SAAS_DB_PATH") or os.path.join(
+    BASE_DIR,
+    "school_saas.db",
+)
+DATABASE_URL = os.environ.get("DATABASE_URL")
+SECRET_KEY_PATH = os.path.join(BASE_DIR, ".school_saas_secret")
 
 app = Flask(__name__)
-app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY", "change-me-in-production")
+secret_key = os.environ.get("SECRET_KEY")
+if not secret_key:
+    if os.environ.get("FLASK_ENV") == "production":
+        raise RuntimeError("Set SECRET_KEY in the production environment.")
+    try:
+        with open(SECRET_KEY_PATH, "r", encoding="utf-8") as secret_file:
+            secret_key = secret_file.read().strip()
+    except FileNotFoundError:
+        secret_key = secrets.token_urlsafe(48)
+        with open(SECRET_KEY_PATH, "x", encoding="utf-8") as secret_file:
+            secret_file.write(secret_key)
+
+app.config.update(
+    SECRET_KEY=secret_key,
+    MAX_CONTENT_LENGTH=3 * 1024 * 1024,
+    PERMANENT_SESSION_LIFETIME=timedelta(days=30),
+    SESSION_COOKIE_HTTPONLY=True,
+    SESSION_COOKIE_SAMESITE="Lax",
+    SESSION_COOKIE_SECURE=os.environ.get("SESSION_COOKIE_SECURE", "").lower() == "true",
+)
 app.config["JSON_SORT_KEYS"] = False
+
+
+class PostgresCursor:
+    def __init__(self, cursor, lastrowid=None):
+        self._cursor = cursor
+        self.lastrowid = lastrowid
+
+    def fetchone(self):
+        return self._cursor.fetchone()
+
+    def fetchall(self):
+        return self._cursor.fetchall()
+
+
+class PostgresConnection:
+    def __init__(self, connection):
+        self._connection = connection
+
+    def execute(self, query, parameters=()):
+        query = query.replace("?", "%s")
+        returns_id = (
+            re.match(r"\s*INSERT\b", query, re.IGNORECASE)
+            and not re.search(r"\bRETURNING\b", query, re.IGNORECASE)
+        )
+        if returns_id:
+            query = query.rstrip().rstrip(";") + " RETURNING id"
+
+        cursor = self._connection.execute(query, parameters)
+        lastrowid = None
+        if returns_id:
+            row = cursor.fetchone()
+            lastrowid = row["id"] if row is not None else None
+        return PostgresCursor(cursor, lastrowid)
+
+    def executemany(self, query, parameters):
+        cursor = self._connection.cursor()
+        cursor.executemany(query.replace("?", "%s"), parameters)
+        return PostgresCursor(cursor)
+
+    def commit(self):
+        self._connection.commit()
+
+    def close(self):
+        self._connection.close()
+
+
+def connect_database():
+    if DATABASE_URL:
+        import psycopg
+        from psycopg.rows import dict_row
+
+        connection = psycopg.connect(
+            DATABASE_URL,
+            prepare_threshold=None,
+            row_factory=dict_row,
+        )
+        connection.execute("SET search_path TO timetable, public")
+        return PostgresConnection(connection)
+    if os.environ.get("VERCEL") == "1":
+        raise RuntimeError("Set DATABASE_URL to the Supabase PostgreSQL connection string.")
+
+    os.makedirs(os.path.dirname(os.path.abspath(DB_PATH)), exist_ok=True)
+    return sqlite3.connect(DB_PATH)
 
 
 def get_db():
     db = getattr(g, "_database", None)
     if db is None:
-        db = sqlite3.connect(DB_PATH)
-        db.row_factory = sqlite3.Row
+        db = connect_database()
+        if not DATABASE_URL:
+            db.row_factory = sqlite3.Row
         g._database = db
     return db
 
@@ -32,6 +126,24 @@ def close_db(exception):
 
 
 def init_db():
+    if DATABASE_URL:
+        db = connect_database()
+        try:
+            row = db.execute(
+                "SELECT to_regclass('timetable.schools') AS table_name"
+            ).fetchone()
+            if row is None or row["table_name"] is None:
+                raise RuntimeError(
+                    "Supabase schema is missing. Apply the migration in "
+                    "supabase/migrations before starting the app."
+                )
+            db.commit()
+        finally:
+            db.close()
+        seed_plans()
+        return
+
+    os.makedirs(os.path.dirname(os.path.abspath(DB_PATH)), exist_ok=True)
     db = sqlite3.connect(DB_PATH)
     db.executescript(
         """
@@ -44,6 +156,7 @@ def init_db():
             phone TEXT,
             academic_session TEXT,
             logo_url TEXT,
+            setup_complete INTEGER NOT NULL DEFAULT 0,
             created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
             updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
         );
@@ -212,8 +325,35 @@ def init_db():
             FOREIGN KEY (school_id) REFERENCES schools(id) ON DELETE CASCADE,
             FOREIGN KEY (generated_by) REFERENCES users(id)
         );
+
+        CREATE TABLE IF NOT EXISTS global_activities (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            school_id INTEGER,
+            activity_type TEXT NOT NULL,
+            description TEXT NOT NULL,
+            created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            FOREIGN KEY (school_id) REFERENCES schools(id) ON DELETE SET NULL
+        );
+
+        CREATE TABLE IF NOT EXISTS payments (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            school_id INTEGER NOT NULL,
+            amount_minor INTEGER NOT NULL CHECK (amount_minor > 0),
+            currency TEXT NOT NULL,
+            note TEXT,
+            recorded_by TEXT NOT NULL,
+            received_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            FOREIGN KEY (school_id) REFERENCES schools(id) ON DELETE CASCADE
+        );
         """
     )
+    school_columns = {
+        row[1] for row in db.execute("PRAGMA table_info(schools)").fetchall()
+    }
+    if "setup_complete" not in school_columns:
+        db.execute(
+            "ALTER TABLE schools ADD COLUMN setup_complete INTEGER NOT NULL DEFAULT 1"
+        )
     db.commit()
     db.close()
 
@@ -261,7 +401,7 @@ def get_school_setting(db, school_id):
 
 
 def seed_plans():
-    db = sqlite3.connect(DB_PATH)
+    db = connect_database()
     now = datetime.utcnow().isoformat(timespec="seconds")
     rows = [
         (
@@ -305,13 +445,22 @@ def seed_plans():
         ),
     ]
 
-    db.execute("DELETE FROM plans")
     db.executemany(
         """
         INSERT INTO plans (
             code, name, description, monthly_price_ngn, annual_price_ngn, max_classes,
             teacher_management, excel_exports, timetable_history, is_active, created_at
         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        ON CONFLICT(code) DO UPDATE SET
+            name = excluded.name,
+            description = excluded.description,
+            monthly_price_ngn = excluded.monthly_price_ngn,
+            annual_price_ngn = excluded.annual_price_ngn,
+            max_classes = excluded.max_classes,
+            teacher_management = excluded.teacher_management,
+            excel_exports = excluded.excel_exports,
+            timetable_history = excluded.timetable_history,
+            is_active = excluded.is_active
         """,
         [(row[0], row[1], row[2], row[3], row[4], row[5], row[6], row[7], row[8], row[9], row[10]) for row in rows],
     )
@@ -337,15 +486,55 @@ def require_auth():
     return dict(user)
 
 
-def require_school_access(required_role=None):
+def has_active_subscription(db, school_id):
+    subscription = db.execute(
+        """
+        SELECT status, end_date
+        FROM subscriptions
+        WHERE school_id = ?
+        ORDER BY created_at DESC, id DESC
+        LIMIT 1
+        """,
+        (school_id,),
+    ).fetchone()
+    if not subscription or subscription["status"] != "active":
+        return False
+    now = datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%SZ")
+    return not subscription["end_date"] or subscription["end_date"] > now
+
+
+def require_school_access(required_role=None, require_subscription=False):
     user = require_auth()
     if not user:
         return None, (jsonify({"error": "Authentication required."}), 401)
 
+    if user["status"] != "active":
+        return None, (jsonify({"error": "This school account is blocked.", "blocked": True}), 403)
+
     if required_role is not None and user["role"] not in required_role:
         return None, (jsonify({"error": "You do not have permission to perform this action."}), 403)
 
+    if require_subscription and not has_active_subscription(get_db(), user["school_id"]):
+        return None, (jsonify({
+            "error": "An active subscription is required to use timetable features.",
+            "subscription_required": True,
+        }), 403)
+
     return user, None
+
+
+def require_builder():
+    if not session.get("builder_admin"):
+        return None, (jsonify({"error": "Builder access is not allowed."}), 403)
+    return session.get("builder_email"), None
+
+
+def public_user(user):
+    return {
+        "id": user["id"],
+        "email": "" if user["email"].endswith("@anonymous.local") else user["email"],
+        "role": user["role"],
+    }
 
 
 def row_to_dict(row):
@@ -354,9 +543,142 @@ def row_to_dict(row):
     return dict(row)
 
 
+def record_global_activity(db, school_id, activity_type, description):
+    db.execute(
+        """
+        INSERT INTO global_activities (school_id, activity_type, description)
+        VALUES (?, ?, ?)
+        """,
+        (school_id, activity_type, description),
+    )
+
+
 @app.route("/api/health", methods=["GET"])
 def health_check():
-    return jsonify({"status": "ok", "database": DB_PATH})
+    get_db().execute("SELECT 1").fetchone()
+    database = "Supabase PostgreSQL" if DATABASE_URL else DB_PATH
+    return jsonify({"status": "ok", "database": database})
+
+
+@app.route("/", methods=["GET"])
+@app.route("/builder", methods=["GET"])
+def serve_application():
+    return send_from_directory(BASE_DIR, "index.html")
+
+
+@app.route("/api/auth/session", methods=["GET"])
+def current_session():
+    if session.get("builder_admin"):
+        return jsonify({
+            "authenticated": True,
+            "user": {
+                "id": "builder",
+                "email": session.get("builder_email", ""),
+                "role": "builder",
+            },
+            "builder_admin": True,
+        })
+
+    user = require_auth()
+    if not user:
+        return jsonify({"authenticated": False})
+    if user["status"] != "active":
+        return jsonify({"error": "This school account is blocked.", "blocked": True}), 403
+
+    db = get_db()
+    school = db.execute(
+        "SELECT id, school_name, logo_url, setup_complete FROM schools WHERE id = ?",
+        (user["school_id"],),
+    ).fetchone()
+    if school is None:
+        session.clear()
+        return jsonify({"error": "The school profile could not be found."}), 404
+
+    subscription = db.execute(
+        """
+        SELECT plan_code, billing_cycle, status, start_date, end_date
+        FROM subscriptions
+        WHERE school_id = ?
+        ORDER BY created_at DESC, id DESC
+        LIMIT 1
+        """,
+        (user["school_id"],),
+    ).fetchone()
+    if subscription and subscription["status"] == "active" and subscription["end_date"]:
+        if subscription["end_date"] <= datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%SZ"):
+            subscription = dict(subscription)
+            subscription["status"] = "expired"
+    return jsonify({
+        "authenticated": True,
+        "user": public_user(user),
+        "school": dict(school),
+        "subscription": row_to_dict(subscription),
+    })
+
+
+@app.route("/api/auth/anonymous", methods=["POST"])
+def create_anonymous_school():
+    if session.get("builder_admin"):
+        session.clear()
+    existing_user = require_auth()
+    if existing_user:
+        if existing_user["status"] != "active":
+            return jsonify({"error": "This school account is blocked.", "blocked": True}), 403
+        return current_session()
+
+    db = get_db()
+    school_cursor = db.execute(
+        "INSERT INTO schools (school_name, setup_complete) VALUES (?, 0)",
+        ("New school",),
+    )
+    school_id = school_cursor.lastrowid
+    email = f"anonymous-{uuid.uuid4().hex}@anonymous.local"
+    password_hash = generate_password_hash(secrets.token_urlsafe(32))
+    user_cursor = db.execute(
+        """
+        INSERT INTO users (school_id, email, password_hash, full_name, role)
+        VALUES (?, ?, ?, ?, 'admin')
+        """,
+        (school_id, email, password_hash, "School administrator"),
+    )
+    user = db.execute(
+        "SELECT * FROM users WHERE id = ?",
+        (user_cursor.lastrowid,),
+    ).fetchone()
+    record_global_activity(db, school_id, "account_created", "A new school account was created.")
+    db.commit()
+    session.clear()
+    session.permanent = True
+    session["user_id"] = user["id"]
+    session["school_id"] = school_id
+    return current_session()
+
+
+@app.route("/api/auth/builder-login", methods=["POST"])
+def builder_login():
+    payload = request.get_json(silent=True) or {}
+    email = (payload.get("email") or "").strip().lower()
+    password = payload.get("password") or ""
+    builder_email = os.environ.get("BUILDER_ADMIN_EMAIL", "").strip().lower()
+    builder_password = os.environ.get("BUILDER_ADMIN_PASSWORD", "")
+    if not builder_email or not builder_password:
+        return jsonify({
+            "error": "Builder sign-in is not configured. Set BUILDER_ADMIN_EMAIL and BUILDER_ADMIN_PASSWORD before starting the server."
+        }), 503
+    if email != builder_email or not secrets.compare_digest(password, builder_password):
+        return jsonify({"error": "Invalid builder email or password."}), 401
+
+    session.clear()
+    session.permanent = True
+    session["builder_admin"] = True
+    session["builder_email"] = builder_email
+    return current_session()
+
+
+@app.route("/api/auth/logout", methods=["POST"])
+def logout():
+    session.clear()
+    return jsonify({"message": "Logged out."})
 
 
 @app.route("/api/auth/register-school", methods=["POST"])
@@ -405,6 +727,10 @@ def register_school():
     user_id = user_row.lastrowid
 
     db.commit()
+    session.clear()
+    session.permanent = True
+    session.clear()
+    session.permanent = True
     session["user_id"] = user_id
     session["school_id"] = school_id
 
@@ -431,25 +757,21 @@ def login():
     if user is None or not check_password_hash(user["password_hash"], password):
         return jsonify({"error": "Invalid email or password."}), 401
 
+    session.clear()
+    session.permanent = True
     session["user_id"] = user["id"]
     session["school_id"] = user["school_id"]
     return jsonify({"message": "Login successful.", "user": {"id": user["id"], "school_id": user["school_id"], "email": user["email"], "role": user["role"]}})
 
 
-@app.route("/api/auth/logout", methods=["POST"])
-def logout():
-    session.clear()
-    return jsonify({"message": "Logged out."})
-
-
 @app.route("/api/me", methods=["GET"])
 def me():
-    user, error = require_school_access()
+    user, error = require_school_access(require_subscription=True)
     if error:
         return error
 
     school = get_db().execute("SELECT * FROM schools WHERE id = ?", (user["school_id"],)).fetchone()
-    return jsonify({"user": {"id": user["id"], "email": user["email"], "role": user["role"]}, "school": row_to_dict(school)})
+    return jsonify({"user": public_user(user), "school": row_to_dict(school)})
 
 
 @app.route("/api/plans", methods=["GET"])
@@ -457,6 +779,257 @@ def list_plans():
     db = get_db()
     rows = db.execute("SELECT * FROM plans WHERE is_active = 1 ORDER BY id ASC").fetchall()
     return jsonify({"plans": [dict(row) for row in rows]})
+
+
+@app.route("/api/admin/schools", methods=["GET"])
+def builder_schools():
+    _, error = require_builder()
+    if error:
+        return error
+
+    db = get_db()
+    schools = db.execute(
+        """
+        SELECT s.id, s.school_name, s.setup_complete, s.created_at, u.created_at AS account_created_at,
+               u.status AS account_status
+        FROM schools AS s
+        JOIN users AS u ON u.school_id = s.id
+        ORDER BY s.created_at DESC, s.id DESC
+        """
+    ).fetchall()
+    subscriptions = db.execute(
+        """
+        SELECT id, school_id, billing_cycle, status, start_date, end_date, created_at
+        FROM subscriptions
+        ORDER BY created_at DESC, id DESC
+        """
+    ).fetchall()
+    subscription_by_school = {}
+    for subscription in subscriptions:
+        subscription_by_school.setdefault(subscription["school_id"], dict(subscription))
+
+    return jsonify({
+        "schools": [
+            {
+                **dict(school),
+                "is_blocked": school["account_status"] != "active",
+                "subscription": subscription_by_school.get(school["id"]),
+            }
+            for school in schools
+        ]
+    })
+
+
+@app.route("/api/admin/global-activities", methods=["GET"])
+def builder_global_activities():
+    _, error = require_builder()
+    if error:
+        return error
+
+    try:
+        limit = int(request.args.get("limit", "100"))
+    except ValueError:
+        return jsonify({"error": "limit must be an integer."}), 400
+    limit = min(max(limit, 1), 200)
+
+    rows = get_db().execute(
+        """
+        SELECT a.id, a.school_id, s.school_name, a.activity_type, a.description, a.created_at
+        FROM global_activities AS a
+        LEFT JOIN schools AS s ON s.id = a.school_id
+        ORDER BY a.created_at DESC, a.id DESC
+        LIMIT ?
+        """,
+        (limit,),
+    ).fetchall()
+    return jsonify({"activities": [dict(row) for row in rows]})
+
+
+@app.route("/api/admin/payments", methods=["GET"])
+def builder_payments():
+    _, error = require_builder()
+    if error:
+        return error
+
+    try:
+        limit = int(request.args.get("limit", "100"))
+    except ValueError:
+        return jsonify({"error": "limit must be an integer."}), 400
+    limit = min(max(limit, 1), 200)
+
+    db = get_db()
+    totals = db.execute(
+        """
+        SELECT currency, COUNT(*) AS payment_count, SUM(amount_minor) AS total_amount_minor
+        FROM payments
+        GROUP BY currency
+        ORDER BY currency
+        """
+    ).fetchall()
+    school_totals = db.execute(
+        """
+        SELECT school_id, currency, COUNT(*) AS payment_count,
+               SUM(amount_minor) AS total_amount_minor
+        FROM payments
+        GROUP BY school_id, currency
+        ORDER BY school_id, currency
+        """
+    ).fetchall()
+    payments = db.execute(
+        """
+        SELECT p.id, p.school_id, s.school_name, p.amount_minor, p.currency,
+               p.note, p.recorded_by, p.received_at
+        FROM payments AS p
+        JOIN schools AS s ON s.id = p.school_id
+        ORDER BY p.received_at DESC, p.id DESC
+        LIMIT ?
+        """,
+        (limit,),
+    ).fetchall()
+    return jsonify({
+        "totals": [dict(row) for row in totals],
+        "school_totals": [dict(row) for row in school_totals],
+        "payments": [dict(row) for row in payments],
+    })
+
+
+@app.route("/api/admin/payments", methods=["POST"])
+def record_builder_payment():
+    builder_email, error = require_builder()
+    if error:
+        return error
+
+    payload = request.get_json(silent=True) or {}
+    try:
+        school_id = int(payload.get("school_id"))
+    except (TypeError, ValueError):
+        return jsonify({"error": "Choose a valid school."}), 400
+    currency = payload.get("currency")
+    if not isinstance(currency, str) or currency not in {"USD", "NGN", "GHS", "KES", "ZAR", "GBP"}:
+        return jsonify({"error": "Choose a supported payment currency."}), 400
+    try:
+        amount = Decimal(str(payload.get("amount")))
+        if not amount.is_finite() or amount <= 0 or amount > Decimal("1000000000"):
+            raise InvalidOperation
+        rounded_amount = amount.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+        if amount != rounded_amount:
+            return jsonify({"error": "Enter a payment amount with no more than two decimal places."}), 400
+        amount_minor = int(rounded_amount * 100)
+    except (InvalidOperation, ValueError):
+        return jsonify({"error": "Enter a valid payment amount greater than zero."}), 400
+
+    note = payload.get("note", "")
+    if not isinstance(note, str) or len(note) > 240:
+        return jsonify({"error": "Payment notes must be 240 characters or fewer."}), 400
+
+    db = get_db()
+    school = db.execute(
+        "SELECT id, school_name FROM schools WHERE id = ?",
+        (school_id,),
+    ).fetchone()
+    if school is None:
+        return jsonify({"error": "School not found."}), 404
+
+    payment = db.execute(
+        """
+        INSERT INTO payments (school_id, amount_minor, currency, note, recorded_by)
+        VALUES (?, ?, ?, ?, ?)
+        """,
+        (school_id, amount_minor, currency, note.strip() or None, builder_email),
+    )
+    record_global_activity(
+        db,
+        school_id,
+        "payment_recorded",
+        f"Builder recorded a {currency} {amount:.2f} payment for {school['school_name']}.",
+    )
+    db.commit()
+    return jsonify({
+        "message": "Payment receipt recorded.",
+        "payment_id": payment.lastrowid,
+    }), 201
+
+
+@app.route("/api/admin/schools/<int:school_id>", methods=["PATCH"])
+def update_builder_school(school_id):
+    _, error = require_builder()
+    if error:
+        return error
+
+    payload = request.get_json(silent=True) or {}
+    db = get_db()
+    school = db.execute(
+        "SELECT id FROM schools WHERE id = ?",
+        (school_id,),
+    ).fetchone()
+    if school is None:
+        return jsonify({"error": "School not found."}), 404
+
+    if "is_blocked" in payload and not isinstance(payload["is_blocked"], bool):
+        return jsonify({"error": "is_blocked must be true or false."}), 400
+    status = payload.get("subscription_status")
+    if status is not None and status not in {"active", "cancelled"}:
+        return jsonify({"error": "Choose active or cancelled subscription status."}), 400
+    subscription = None
+    if status is not None:
+        subscription = db.execute(
+            """
+            SELECT id, billing_cycle FROM subscriptions
+            WHERE school_id = ? AND status IN ('pending', 'active')
+            ORDER BY created_at DESC, id DESC
+            LIMIT 1
+            """,
+            (school_id,),
+        ).fetchone()
+        if subscription is None:
+            return jsonify({"error": "This school has no pending subscription request."}), 404
+
+    if "is_blocked" in payload:
+        blocked = payload["is_blocked"]
+        db.execute(
+            "UPDATE users SET status = ? WHERE school_id = ?",
+            ("blocked" if blocked else "active", school_id),
+        )
+        school_name = db.execute(
+            "SELECT school_name FROM schools WHERE id = ?",
+            (school_id,),
+        ).fetchone()["school_name"]
+        record_global_activity(
+            db,
+            school_id,
+            "school_blocked" if blocked else "school_restored",
+            f"Builder {'blocked' if blocked else 'restored'} access for {school_name}.",
+        )
+
+    if status is not None:
+        now = datetime.utcnow()
+        end_date = (
+            (now + timedelta(days=365 if subscription["billing_cycle"] == "yearly" else 30))
+            .strftime("%Y-%m-%dT%H:%M:%SZ")
+            if status == "active"
+            else now.strftime("%Y-%m-%dT%H:%M:%SZ")
+        )
+        db.execute(
+            """
+            UPDATE subscriptions
+            SET status = ?, start_date = ?, end_date = ?
+            WHERE id = ?
+            """,
+            (status, now.strftime("%Y-%m-%dT%H:%M:%SZ"), end_date, subscription["id"]),
+        )
+        school_name = db.execute(
+            "SELECT school_name FROM schools WHERE id = ?",
+            (school_id,),
+        ).fetchone()["school_name"]
+        record_global_activity(
+            db,
+            school_id,
+            "subscription_activated" if status == "active" else "subscription_ended",
+            f"Builder {status if status == 'active' else 'ended'} the plan for {school_name}.",
+        )
+
+    db.commit()
+    return jsonify({"message": "School access updated."})
 
 
 @app.route("/api/subscriptions", methods=["GET"])
@@ -479,32 +1052,55 @@ def create_subscription():
         return error
 
     payload = request.get_json(silent=True) or {}
-    plan_code = (payload.get("plan_code") or "").strip().lower()
-    billing_cycle = (payload.get("billing_cycle") or "annual").strip().lower()
-
-    if not plan_code:
-        return jsonify({"error": "plan_code is required."}), 400
+    billing_cycle = (payload.get("billing_cycle") or "").strip().lower()
+    if billing_cycle not in {"monthly", "yearly"}:
+        return jsonify({"error": "Choose a monthly or yearly plan."}), 400
 
     db = get_db()
-    plan = db.execute("SELECT * FROM plans WHERE code = ? AND is_active = 1", (plan_code,)).fetchone()
+    plan = db.execute(
+        "SELECT * FROM plans WHERE code = 'starter' AND is_active = 1"
+    ).fetchone()
     if plan is None:
-        return jsonify({"error": "Unknown or inactive plan."}), 404
+        return jsonify({"error": "The school subscription plan is unavailable."}), 503
 
-    start_date = datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%SZ")
-    end_date = None
-    if billing_cycle == "annual":
-        end_date = datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%SZ")
+    existing_request = db.execute(
+        """
+        SELECT id, status, end_date FROM subscriptions
+        WHERE school_id = ? AND status IN ('pending', 'active')
+        ORDER BY created_at DESC, id DESC
+        LIMIT 1
+        """,
+        (user["school_id"],),
+    ).fetchone()
+    now = datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%SZ")
+    if existing_request and (
+        existing_request["status"] == "pending"
+        or not existing_request["end_date"]
+        or existing_request["end_date"] > now
+    ):
+        return jsonify({"error": "A subscription request is already active or awaiting review."}), 409
 
+    start_date = now
     cursor = db.execute(
         """
         INSERT INTO subscriptions (school_id, plan_code, billing_cycle, status, start_date, end_date)
-        VALUES (?, ?, ?, 'active', ?, ?)
+        VALUES (?, ?, ?, 'pending', ?, NULL)
         """,
-        (user["school_id"], plan["code"], billing_cycle, start_date, end_date),
+        (user["school_id"], plan["code"], billing_cycle, start_date),
+    )
+    record_global_activity(
+        db,
+        user["school_id"],
+        "subscription_requested",
+        f"A school requested the {billing_cycle} plan.",
     )
     db.commit()
 
-    return jsonify({"message": "Subscription activated for this school.", "subscription_id": cursor.lastrowid}), 201
+    return jsonify({
+        "message": "Subscription request sent. The app builder will review it.",
+        "subscription_id": cursor.lastrowid,
+        "status": "pending",
+    }), 201
 
 
 @app.route("/api/schools/me", methods=["GET"])
@@ -524,24 +1120,71 @@ def update_school_profile():
         return error
 
     payload = request.get_json(silent=True) or {}
+    school_name = (payload.get("school_name") or "").strip()
+    if not school_name or len(school_name) > 120:
+        return jsonify({"error": "Enter a school name between 1 and 120 characters."}), 400
+
     school_id = user["school_id"]
     db = get_db()
+    existing = db.execute(
+        "SELECT logo_url FROM schools WHERE id = ?",
+        (school_id,),
+    ).fetchone()
+    logo_url = existing["logo_url"] if existing else None
+    if "logo_data" in payload:
+        logo_data = payload.get("logo_data")
+        if not isinstance(logo_data, str):
+            return jsonify({"error": "Choose a valid school logo."}), 400
+        match = re.fullmatch(
+            r"data:(image/(?:png|jpeg|webp));base64,([A-Za-z0-9+/]*={0,2})",
+            logo_data,
+        )
+        if not match:
+            return jsonify({"error": "Choose a PNG, JPG or WebP logo."}), 400
+        try:
+            image_bytes = base64.b64decode(match.group(2), validate=True)
+        except (binascii.Error, ValueError):
+            return jsonify({"error": "The school logo file is invalid."}), 400
+        if not image_bytes or len(image_bytes) > 2 * 1024 * 1024:
+            return jsonify({"error": "The school logo must be no larger than 2 MB."}), 400
+        mime_type = match.group(1)
+        valid_signature = (
+            mime_type == "image/png" and image_bytes.startswith(b"\x89PNG\r\n\x1a\n")
+            or mime_type == "image/jpeg" and image_bytes.startswith(b"\xff\xd8\xff")
+            or mime_type == "image/webp"
+            and len(image_bytes) >= 12
+            and image_bytes.startswith(b"RIFF")
+            and image_bytes[8:12] == b"WEBP"
+        )
+        if not valid_signature:
+            return jsonify({"error": "The logo content does not match its image format."}), 400
+        logo_url = logo_data
+    if not logo_url:
+        return jsonify({"error": "Choose a school logo to continue."}), 400
+
     db.execute(
         """
         UPDATE schools
-        SET school_name = ?, school_address = ?, contact_name = ?, contact_email = ?, phone = ?, academic_session = ?, logo_url = ?, updated_at = CURRENT_TIMESTAMP
+        SET school_name = ?, school_address = ?, contact_name = ?, contact_email = ?, phone = ?, academic_session = ?, logo_url = ?, setup_complete = 1, updated_at = ?
         WHERE id = ?
         """,
         (
-            payload.get("school_name"),
+            school_name,
             payload.get("school_address"),
             payload.get("contact_name"),
             payload.get("contact_email"),
             payload.get("phone"),
             payload.get("academic_session"),
-            payload.get("logo_url"),
+            logo_url,
+            datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%SZ"),
             school_id,
         ),
+    )
+    record_global_activity(
+        db,
+        school_id,
+        "profile_updated",
+        f"School profile updated for {school_name}.",
     )
     db.commit()
     school = db.execute("SELECT * FROM schools WHERE id = ?", (school_id,)).fetchone()
@@ -550,7 +1193,7 @@ def update_school_profile():
 
 @app.route("/api/classes", methods=["GET"])
 def list_classes():
-    user, error = require_school_access()
+    user, error = require_school_access(require_subscription=True)
     if error:
         return error
 
@@ -563,7 +1206,7 @@ def list_classes():
 
 @app.route("/api/classes", methods=["POST"])
 def create_class():
-    user, error = require_school_access(required_role={"admin"})
+    user, error = require_school_access(required_role={"admin"}, require_subscription=True)
     if error:
         return error
 
@@ -588,7 +1231,7 @@ def create_class():
 
 @app.route("/api/teachers", methods=["GET"])
 def list_teachers():
-    user, error = require_school_access()
+    user, error = require_school_access(require_subscription=True)
     if error:
         return error
 
@@ -601,7 +1244,7 @@ def list_teachers():
 
 @app.route("/api/teachers", methods=["POST"])
 def create_teacher():
-    user, error = require_school_access(required_role={"admin"})
+    user, error = require_school_access(required_role={"admin"}, require_subscription=True)
     if error:
         return error
 
@@ -633,7 +1276,7 @@ def create_teacher():
 
 @app.route("/api/subjects", methods=["GET"])
 def list_subjects():
-    user, error = require_school_access()
+    user, error = require_school_access(require_subscription=True)
     if error:
         return error
 
@@ -646,7 +1289,7 @@ def list_subjects():
 
 @app.route("/api/subjects", methods=["POST"])
 def create_subject():
-    user, error = require_school_access(required_role={"admin"})
+    user, error = require_school_access(required_role={"admin"}, require_subscription=True)
     if error:
         return error
 
@@ -670,7 +1313,7 @@ def create_subject():
 
 @app.route("/api/school-settings", methods=["GET"])
 def get_school_settings_route():
-    user, error = require_school_access()
+    user, error = require_school_access(require_subscription=True)
     if error:
         return error
 
@@ -683,7 +1326,7 @@ def get_school_settings_route():
 
 @app.route("/api/school-settings", methods=["PUT"])
 def update_school_settings_route():
-    user, error = require_school_access(required_role={"admin"})
+    user, error = require_school_access(required_role={"admin"}, require_subscription=True)
     if error:
         return error
 
@@ -698,7 +1341,7 @@ def update_school_settings_route():
     db.execute(
         """
         UPDATE school_settings
-        SET country = ?, academic_session = ?, working_days = ?, open_time = ?, close_time = ?, period_duration = ?, lunch_start = ?, lunch_end = ?, break_slots = ?, updated_at = CURRENT_TIMESTAMP
+        SET country = ?, academic_session = ?, working_days = ?, open_time = ?, close_time = ?, period_duration = ?, lunch_start = ?, lunch_end = ?, break_slots = ?, updated_at = ?
         WHERE school_id = ?
         """,
         (
@@ -711,6 +1354,7 @@ def update_school_settings_route():
             payload.get("lunch_start") or settings["lunch_start"],
             payload.get("lunch_end") or settings["lunch_end"],
             json.dumps(payload.get("break_slots") or json.loads(settings["break_slots"]) if settings["break_slots"] else []),
+            datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%SZ"),
             user["school_id"],
         ),
     )
@@ -723,7 +1367,7 @@ def update_school_settings_route():
 
 @app.route("/api/class-subjects", methods=["GET"])
 def list_class_subjects():
-    user, error = require_school_access()
+    user, error = require_school_access(require_subscription=True)
     if error:
         return error
 
@@ -741,7 +1385,7 @@ def list_class_subjects():
 
 @app.route("/api/class-subjects", methods=["POST"])
 def create_or_update_class_subject():
-    user, error = require_school_access(required_role={"admin"})
+    user, error = require_school_access(required_role={"admin"}, require_subscription=True)
     if error:
         return error
 
@@ -775,7 +1419,7 @@ def create_or_update_class_subject():
 
 @app.route("/api/teacher-subject-assignments", methods=["GET"])
 def list_teacher_subject_assignments():
-    user, error = require_school_access()
+    user, error = require_school_access(require_subscription=True)
     if error:
         return error
 
@@ -792,7 +1436,7 @@ def list_teacher_subject_assignments():
 
 @app.route("/api/teacher-subject-assignments", methods=["POST"])
 def create_teacher_subject_assignment():
-    user, error = require_school_access(required_role={"admin"})
+    user, error = require_school_access(required_role={"admin"}, require_subscription=True)
     if error:
         return error
 
@@ -830,7 +1474,7 @@ def create_teacher_subject_assignment():
 
 @app.route("/api/teacher-availability", methods=["GET"])
 def list_teacher_availability():
-    user, error = require_school_access()
+    user, error = require_school_access(require_subscription=True)
     if error:
         return error
 
@@ -847,7 +1491,7 @@ def list_teacher_availability():
 
 @app.route("/api/teacher-availability", methods=["POST"])
 def create_teacher_availability():
-    user, error = require_school_access(required_role={"admin"})
+    user, error = require_school_access(required_role={"admin"}, require_subscription=True)
     if error:
         return error
 
@@ -904,7 +1548,7 @@ def slot_times(open_time, close_time, period_duration, lunch_start, lunch_end):
 
 @app.route("/api/timetable/generate", methods=["POST"])
 def generate_timetable():
-    user, error = require_school_access(required_role={"admin"})
+    user, error = require_school_access(required_role={"admin"}, require_subscription=True)
     if error:
         return error
 
@@ -1045,7 +1689,7 @@ def generate_timetable():
 
 @app.route("/api/timetable", methods=["GET"])
 def list_timetable_entries():
-    user, error = require_school_access()
+    user, error = require_school_access(require_subscription=True)
     if error:
         return error
 
@@ -1062,7 +1706,7 @@ def list_timetable_entries():
 
 @app.route("/api/timetable-versions", methods=["GET"])
 def list_timetable_versions():
-    user, error = require_school_access()
+    user, error = require_school_access(require_subscription=True)
     if error:
         return error
 
@@ -1075,7 +1719,7 @@ def list_timetable_versions():
 
 @app.route("/api/timetable-versions", methods=["POST"])
 def create_timetable_version():
-    user, error = require_school_access(required_role={"admin"})
+    user, error = require_school_access(required_role={"admin"}, require_subscription=True)
     if error:
         return error
 
@@ -1102,6 +1746,15 @@ def method_not_allowed(error):
     return jsonify({"error": "Method not allowed."}), 405
 
 
+@app.errorhandler(413)
+def request_too_large(error):
+    return jsonify({"error": "The uploaded logo must be no larger than 2 MB."}), 413
+
+
 if __name__ == "__main__":
     init_db()
-    app.run(host="0.0.0.0", port=int(os.environ.get("PORT", 5000)), debug=True)
+    app.run(
+        host=os.environ.get("HOST", "127.0.0.1"),
+        port=int(os.environ.get("PORT", 5000)),
+        debug=os.environ.get("FLASK_DEBUG") == "1",
+    )

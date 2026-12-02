@@ -1,6 +1,7 @@
 __pycache__/
 *.py[cod]
 *.db
+.school_saas_secret
 .vercel/
 .env*
 !.env.example
