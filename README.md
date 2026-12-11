@@ -103,3 +103,4 @@ Vercel runs Flask as a Python Function, so the existing `wsgi.py` is the app ent
 4. Deploy and verify `https://<your-project>.vercel.app/api/health` returns `status: ok` and `database: Supabase PostgreSQL`.
 
 Vercel deploys GitHub pushes automatically. The application database stays in Supabase; files under `supabase/functions/` are Supabase Edge Functions and are not deployed by Vercel. Timetable schedules remain in each user's browser storage and do not synchronize across devices.
+# Timetablegenerator
