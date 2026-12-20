@@ -23,6 +23,14 @@ Start the web app and API using the project's usual launcher:
 py time_table_generator.py
 ```
 
+Before deployment, copy `.env.example` and fill in only the values for your chosen host. Run the local repository check with:
+
+```powershell
+py deployment_check.py --target local
+```
+
+For Vercel or Azure/Netlify, use `py deployment_check.py --target vercel` or `py deployment_check.py --target azure-netlify` after setting the host environment variables. For Cloudflare, use `py deployment_check.py --target cloudflare` after configuring Hyperdrive. These checks verify local configuration only; they cannot apply the Supabase migration or create host secrets for you.
+
 The launcher opens [http://127.0.0.1:5000](http://127.0.0.1:5000). Alternatively, run `py school_saas_backend.py` to start the same Flask app without automatically opening a browser. Do not use `py -m http.server` or open `index.html` directly; the frontend and API must be served from Flask. Use `py time_table_generator.py --desktop` only for the legacy desktop interface.
 
 The backend creates `school_saas.db` and a local session-signing key on first run. Keep both files private and back them up. The key is ignored by Git. School accounts use a login-free, persistent browser session; clearing browser data or switching devices creates a new school account.
@@ -42,6 +50,34 @@ The public welcome page offers school entry and the sample demo. Builder sign-in
 Payments are still handled outside the app. In Builders View, record each payment after it is received; the payment report shows logged receipts by school and totals by currency. Those figures are only as complete as the entries recorded here and are not automatically verified against a bank or payment provider. Timetable data itself stays in each school's browser and is not included in the global activity feed. Blocking is enforced by the backend on account requests and checked by active browser sessions periodically. Since school entry is anonymous, someone can clear browser data and create another account.
 
 For an internet-facing deployment, host this Flask app on a Python-capable server with persistent disk storage for SQLite. Use HTTPS, set a long random `SECRET_KEY` and the builder credentials in the server's environment, and set `SESSION_COOKIE_SECURE=true`. Do not expose the Flask development server directly to the public internet; use a production WSGI server and appropriate reverse proxy.
+
+### Cloudflare Workers with Supabase Hyperdrive
+
+Cloudflare Workers can run the Flask API using its Python WSGI adapter, serve the existing frontend as a static asset, and connect to Supabase PostgreSQL through Hyperdrive. The Worker does not use the local SQLite database. Cloudflare account resources and secrets are configured separately; nothing here changes a live deployment or database.
+
+1. Apply [`supabase/migrations/20261116170000_timetable_app_schema.sql`](./supabase/migrations/20261116170000_timetable_app_schema.sql) to the Supabase project if it has not already been applied.
+2. Create a Hyperdrive configuration in the Cloudflare dashboard that connects to the Supabase PostgreSQL database. Copy its ID into [`cloudflare/wrangler.jsonc`](./cloudflare/wrangler.jsonc), replacing the all-zero placeholder ID. Keep database credentials in Hyperdrive, not in this repository.
+3. Add the following Worker secrets in the Cloudflare dashboard, or run these from the `cloudflare/` directory and enter each value when prompted. Use a unique random signing key and strong builder credentials; do not commit them:
+
+   ```text
+   uv run pywrangler secret put SECRET_KEY
+   uv run pywrangler secret put BUILDER_ADMIN_EMAIL
+   uv run pywrangler secret put BUILDER_ADMIN_PASSWORD
+   ```
+
+4. Install [uv](https://docs.astral.sh/uv/) and Node.js. For local preview, copy `cloudflare/.dev.vars.example` to `cloudflare/.dev.vars` and replace its example values. Then run these commands from the repository root:
+
+   ```powershell
+   Set-Location cloudflare
+   uv sync
+   uv run pywrangler dev
+   # For deployment, use the secrets already configured in Cloudflare:
+   uv run pywrangler deploy
+   ```
+
+5. Verify the Worker URL's `/api/health` endpoint returns JSON with `status: ok` and `database: Supabase PostgreSQL`. The first API request also checks that the Supabase migration was applied and seeds the app's plan records.
+
+The Wrangler asset rules include only the root `index.html`; application source, local databases, secrets, and repository files are not published as static assets. The Cloudflare Worker project is isolated under `cloudflare/` because PyWrangler cannot build alongside the existing root `requirements.txt`. Local development with `py time_table_generator.py` and the existing Vercel/Azure deployment paths remain available.
 
 ### Azure App Service (Linux)
 
@@ -73,16 +109,16 @@ The Flask backend also exposes tenant-aware APIs for schools, classes, teachers,
 
 ### Deploying the frontend to Netlify
 
-Netlify serves the static frontend; it does not run this Flask application. Host the Flask API on a Python web host such as Azure App Service and use Supabase PostgreSQL for shared production data. The browser continues to call same-origin `/api/...` URLs; Netlify proxies those requests to Flask, preserving the existing session-cookie flow without enabling cross-origin credentials.
+Netlify serves the static frontend; it does not run this Flask application. Deploy the API on a backend host and use Supabase PostgreSQL for shared production data. You can use Azure App Service as below, or deploy the Cloudflare Worker described above. For a Cloudflare backend, Netlify's `/api/*` proxy should target the Worker URL (for example, `https://<worker-name>.<account>.workers.dev/api/:splat`). Alternatively, deploy the Worker by itself: it serves both the frontend and API, so Netlify is not needed. The browser continues to call same-origin `/api/...` URLs; Netlify proxies those requests to the backend, preserving the existing session-cookie flow without enabling cross-origin credentials.
 
 1. In Supabase, run [`supabase/migrations/20261116170000_timetable_app_schema.sql`](./supabase/migrations/20261116170000_timetable_app_schema.sql) in the SQL Editor.
-2. Deploy the Flask backend to a Linux Azure App Service using the startup command below. In App Service settings, set `DATABASE_URL` to the Supabase PostgreSQL connection string, `SECRET_KEY` to a long random value, `FLASK_ENV=production`, `SESSION_COOKIE_SECURE=true`, and `BUILDER_ADMIN_EMAIL` / `BUILDER_ADMIN_PASSWORD`. Keep these values in the host's environment settings, never in Git.
+2. If using Azure, deploy the Flask backend to a Linux Azure App Service using the startup command below. In App Service settings, set `DATABASE_URL` to the Supabase PostgreSQL connection string, `SECRET_KEY` to a long random value, `FLASK_ENV=production`, `SESSION_COOKIE_SECURE=true`, and `BUILDER_ADMIN_EMAIL` / `BUILDER_ADMIN_PASSWORD`. Keep these values in the host's environment settings, never in Git. If using Cloudflare, first complete the Cloudflare Worker setup above and configure its Supabase Hyperdrive binding and Worker secrets.
 
    ```bash
    gunicorn --bind=0.0.0.0 --workers=1 wsgi:app
    ```
 
-3. Before deploying to Netlify, replace `YOUR-APP-NAME` in [`netlify.toml`](./netlify.toml) with the Azure App Service hostname (without a trailing slash). The `/api/*` rewrite proxies API requests; `/builder` serves the frontend route.
+3. Before deploying to Netlify, replace `YOUR-API-HOST` in [`netlify.toml`](./netlify.toml) with the Azure App Service or Cloudflare Worker hostname (without a trailing slash). The `/api/*` rewrite proxies API requests; `/builder` serves the frontend route. Run `py deployment_check.py --target azure-netlify` to verify that the placeholder was replaced.
 4. Import this repository into Netlify and select the `netlify-publish` branch. Set the publish directory to the repository root (`.`) and leave the build command empty.
 5. Verify `https://<your-netlify-site>/api/health` returns `status: ok` and `database: Supabase PostgreSQL`. Then test school sign-in, builder sign-in, and data changes.
 

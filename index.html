@@ -3678,7 +3678,10 @@
             if (!response.headers.get('content-type')?.includes('application/json')) {
                 throw new Error(
                     `The server returned a non-JSON response (HTTP ${response.status}). ` +
-                    'Start the app with py time_table_generator.py and open the URL it prints.'
+                    'The timetable API is not reachable at this address. For local use, start ' +
+                    'the app with py time_table_generator.py. For deployment, deploy the API ' +
+                    'backend and route /api/* to it (Netlify requires an API proxy; Cloudflare ' +
+                    'must deploy the Worker, not only the static files).'
                 );
             }
             let result;

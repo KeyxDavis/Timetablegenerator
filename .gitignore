@@ -5,3 +5,7 @@ __pycache__/
 .vercel/
 .env*
 !.env.example
+cloudflare/.venv-workers/
+cloudflare/python_modules/
+cloudflare/.wrangler/
+cloudflare/.dev.vars

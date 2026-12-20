@@ -1,0 +1,16 @@
+{
+  "$schema": "../node_modules/wrangler/config-schema.json",
+  "name": "school-timetable-generator-local",
+  "main": "../cloudflare_worker.py",
+  "compatibility_date": "2026-12-18",
+  "compatibility_flags": ["python_workers"],
+  "workers_dev": true,
+  "vars": {
+    "SESSION_COOKIE_SECURE": "false"
+  },
+  "assets": {
+    "directory": "..",
+    "binding": "ASSETS",
+    "run_worker_first": true
+  }
+}

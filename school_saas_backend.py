@@ -5,12 +5,23 @@ import os
 import re
 import secrets
 import sqlite3
+import threading
 import uuid
 from datetime import datetime, timedelta
 from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 from functools import wraps
 
-from flask import Flask, g, jsonify, request, send_from_directory, session
+from flask import (
+    Flask,
+    Response,
+    g,
+    has_request_context,
+    jsonify,
+    request,
+    send_from_directory,
+    session,
+)
+from flask.sessions import SecureCookieSessionInterface
 from werkzeug.security import check_password_hash, generate_password_hash
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -18,21 +29,50 @@ DB_PATH = os.environ.get("SCHOOL_SAAS_DB_PATH") or os.path.join(
     BASE_DIR,
     "school_saas.db",
 )
-DATABASE_URL = os.environ.get("DATABASE_URL")
 SECRET_KEY_PATH = os.path.join(BASE_DIR, ".school_saas_secret")
+CLOUDFLARE_WORKERS = os.environ.get("CLOUDFLARE_WORKERS") == "1"
+
+
+def get_worker_environment():
+    if not has_request_context():
+        return None
+    return request.environ.get("workers.env")
+
+
+def get_runtime_setting(name, default=None):
+    worker_environment = get_worker_environment()
+    if worker_environment is not None:
+        value = getattr(worker_environment, name, None)
+        if value is not None:
+            return value
+    return os.environ.get(name, default)
+
+
+def get_hyperdrive_binding():
+    worker_environment = get_worker_environment()
+    if worker_environment is None:
+        return None
+    return getattr(worker_environment, "HYPERDRIVE", None)
+
+
+def uses_postgres():
+    return bool(get_runtime_setting("DATABASE_URL") or get_hyperdrive_binding())
 
 app = Flask(__name__)
 secret_key = os.environ.get("SECRET_KEY")
 if not secret_key:
     if os.environ.get("FLASK_ENV") == "production":
         raise RuntimeError("Set SECRET_KEY in the production environment.")
-    try:
-        with open(SECRET_KEY_PATH, "r", encoding="utf-8") as secret_file:
-            secret_key = secret_file.read().strip()
-    except FileNotFoundError:
+    if CLOUDFLARE_WORKERS:
         secret_key = secrets.token_urlsafe(48)
-        with open(SECRET_KEY_PATH, "x", encoding="utf-8") as secret_file:
-            secret_file.write(secret_key)
+    else:
+        try:
+            with open(SECRET_KEY_PATH, "r", encoding="utf-8") as secret_file:
+                secret_key = secret_file.read().strip()
+        except FileNotFoundError:
+            secret_key = secrets.token_urlsafe(48)
+            with open(SECRET_KEY_PATH, "x", encoding="utf-8") as secret_file:
+                secret_file.write(secret_key)
 
 app.config.update(
     SECRET_KEY=secret_key,
@@ -40,9 +80,53 @@ app.config.update(
     PERMANENT_SESSION_LIFETIME=timedelta(days=30),
     SESSION_COOKIE_HTTPONLY=True,
     SESSION_COOKIE_SAMESITE="Lax",
-    SESSION_COOKIE_SECURE=os.environ.get("SESSION_COOKIE_SECURE", "").lower() == "true",
+    SESSION_COOKIE_SECURE=(
+        os.environ.get(
+            "SESSION_COOKIE_SECURE",
+            "true" if CLOUDFLARE_WORKERS else "",
+        ).lower()
+        == "true"
+    ),
 )
 app.config["JSON_SORT_KEYS"] = False
+
+
+class WorkerSessionInterface(SecureCookieSessionInterface):
+    def get_signing_serializer(self, app):
+        if CLOUDFLARE_WORKERS:
+            worker_secret = get_runtime_setting("SECRET_KEY")
+            if not worker_secret:
+                raise RuntimeError("Set SECRET_KEY in Cloudflare Worker secrets.")
+            app.secret_key = worker_secret
+        return super().get_signing_serializer(app)
+
+    def save_session(self, app, session, response):
+        if CLOUDFLARE_WORKERS:
+            app.config["SESSION_COOKIE_SECURE"] = (
+                str(get_runtime_setting("SESSION_COOKIE_SECURE", "true")).lower()
+                == "true"
+            )
+        return super().save_session(app, session, response)
+
+
+app.session_interface = WorkerSessionInterface()
+
+
+_worker_database_initialized = False
+_worker_database_init_lock = threading.Lock()
+
+
+@app.before_request
+def initialize_worker_database():
+    global _worker_database_initialized
+    if not CLOUDFLARE_WORKERS or not request.path.startswith("/api/"):
+        return
+    if _worker_database_initialized:
+        return
+    with _worker_database_init_lock:
+        if not _worker_database_initialized:
+            init_db()
+            _worker_database_initialized = True
 
 
 @app.after_request
@@ -97,17 +181,33 @@ class PostgresConnection:
 
 
 def connect_database():
-    if DATABASE_URL:
+    database_url = get_runtime_setting("DATABASE_URL")
+    hyperdrive = get_hyperdrive_binding()
+    if database_url or hyperdrive:
         import psycopg
         from psycopg.rows import dict_row
 
-        connection = psycopg.connect(
-            DATABASE_URL,
-            prepare_threshold=None,
-            row_factory=dict_row,
-        )
+        if database_url:
+            connection = psycopg.connect(
+                database_url,
+                prepare_threshold=None,
+                row_factory=dict_row,
+            )
+        else:
+            connection = psycopg.connect(
+                host=hyperdrive.host,
+                port=int(hyperdrive.port),
+                user=hyperdrive.user,
+                password=hyperdrive.password,
+                dbname=hyperdrive.database,
+                sslmode="disable",
+                prepare_threshold=None,
+                row_factory=dict_row,
+            )
         connection.execute("SET search_path TO timetable, public")
         return PostgresConnection(connection)
+    if CLOUDFLARE_WORKERS:
+        raise RuntimeError("Bind a Supabase PostgreSQL database as HYPERDRIVE.")
     if os.environ.get("VERCEL") == "1":
         raise RuntimeError("Set DATABASE_URL to the Supabase PostgreSQL connection string.")
 
@@ -119,7 +219,7 @@ def get_db():
     db = getattr(g, "_database", None)
     if db is None:
         db = connect_database()
-        if not DATABASE_URL:
+        if not uses_postgres():
             db.row_factory = sqlite3.Row
         g._database = db
     return db
@@ -133,7 +233,7 @@ def close_db(exception):
 
 
 def init_db():
-    if DATABASE_URL:
+    if uses_postgres():
         db = connect_database()
         try:
             row = db.execute(
@@ -563,13 +663,25 @@ def record_global_activity(db, school_id, activity_type, description):
 @app.route("/api/health", methods=["GET"])
 def health_check():
     get_db().execute("SELECT 1").fetchone()
-    database = "Supabase PostgreSQL" if DATABASE_URL else DB_PATH
+    database = "Supabase PostgreSQL" if uses_postgres() else DB_PATH
     return jsonify({"status": "ok", "database": database})
 
 
 @app.route("/", methods=["GET"])
 @app.route("/builder", methods=["GET"])
 def serve_application():
+    if CLOUDFLARE_WORKERS:
+        from pyodide.ffi import run_sync
+
+        assets = request.environ["workers.env"].ASSETS
+        asset_response = run_sync(
+            assets.fetch("https://assets.local/index.html")
+        )
+        return Response(
+            run_sync(asset_response.bytes()),
+            status=asset_response.status,
+            headers=asset_response.headers,
+        )
     return send_from_directory(BASE_DIR, "index.html")
 
 
@@ -666,8 +778,8 @@ def builder_login():
     payload = request.get_json(silent=True) or {}
     email = (payload.get("email") or "").strip().lower()
     password = payload.get("password") or ""
-    builder_email = os.environ.get("BUILDER_ADMIN_EMAIL", "").strip().lower()
-    builder_password = os.environ.get("BUILDER_ADMIN_PASSWORD", "")
+    builder_email = str(get_runtime_setting("BUILDER_ADMIN_EMAIL", "")).strip().lower()
+    builder_password = get_runtime_setting("BUILDER_ADMIN_PASSWORD", "")
     if not builder_email or not builder_password:
         return jsonify({
             "error": "Builder sign-in is not configured. Set BUILDER_ADMIN_EMAIL and BUILDER_ADMIN_PASSWORD before starting the server."

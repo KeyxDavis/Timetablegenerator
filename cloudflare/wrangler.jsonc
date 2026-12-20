@@ -1,0 +1,22 @@
+{
+  "$schema": "../node_modules/wrangler/config-schema.json",
+  "name": "school-timetable-generator",
+  "main": "../cloudflare_worker.py",
+  "compatibility_date": "2026-12-18",
+  "compatibility_flags": ["python_workers"],
+  "workers_dev": true,
+  "vars": {
+    "SESSION_COOKIE_SECURE": "true"
+  },
+  "assets": {
+    "directory": "..",
+    "binding": "ASSETS",
+    "run_worker_first": true
+  },
+  "hyperdrive": [
+    {
+      "binding": "HYPERDRIVE",
+      "id": "00000000000000000000000000000000"
+    }
+  ]
+}
