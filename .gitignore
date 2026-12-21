@@ -6,6 +6,7 @@ __pycache__/
 .env*
 !.env.example
 cloudflare/.venv-workers/
+cloudflare/.venv/
 cloudflare/python_modules/
 cloudflare/.wrangler/
 cloudflare/.dev.vars

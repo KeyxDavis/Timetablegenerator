@@ -48,31 +48,32 @@ def get_runtime_setting(name, default=None):
     return os.environ.get(name, default)
 
 
-def get_hyperdrive_binding():
+def get_d1_binding():
     worker_environment = get_worker_environment()
     if worker_environment is None:
         return None
-    return getattr(worker_environment, "HYPERDRIVE", None)
+    return getattr(worker_environment, "DB", None)
 
 
 def uses_postgres():
-    return bool(get_runtime_setting("DATABASE_URL") or get_hyperdrive_binding())
+    return bool(get_runtime_setting("DATABASE_URL"))
+
+
+def uses_d1():
+    return bool(get_d1_binding())
 
 app = Flask(__name__)
 secret_key = os.environ.get("SECRET_KEY")
-if not secret_key:
+if not secret_key and not CLOUDFLARE_WORKERS:
     if os.environ.get("FLASK_ENV") == "production":
         raise RuntimeError("Set SECRET_KEY in the production environment.")
-    if CLOUDFLARE_WORKERS:
+    try:
+        with open(SECRET_KEY_PATH, "r", encoding="utf-8") as secret_file:
+            secret_key = secret_file.read().strip()
+    except FileNotFoundError:
         secret_key = secrets.token_urlsafe(48)
-    else:
-        try:
-            with open(SECRET_KEY_PATH, "r", encoding="utf-8") as secret_file:
-                secret_key = secret_file.read().strip()
-        except FileNotFoundError:
-            secret_key = secrets.token_urlsafe(48)
-            with open(SECRET_KEY_PATH, "x", encoding="utf-8") as secret_file:
-                secret_file.write(secret_key)
+        with open(SECRET_KEY_PATH, "x", encoding="utf-8") as secret_file:
+            secret_file.write(secret_key)
 
 app.config.update(
     SECRET_KEY=secret_key,
@@ -180,34 +181,79 @@ class PostgresConnection:
         self._connection.close()
 
 
+class D1Cursor:
+    def __init__(self, rows, lastrowid=None):
+        self._rows = rows
+        self.lastrowid = lastrowid
+
+    def fetchone(self):
+        return self._rows[0] if self._rows else None
+
+    def fetchall(self):
+        return self._rows
+
+
+class D1Connection:
+    def __init__(self, database):
+        self._database = database
+
+    @staticmethod
+    def _run_sync(promise):
+        from pyodide.ffi import run_sync
+
+        return run_sync(promise)
+
+    @staticmethod
+    def _cursor_from_result(result):
+        rows = result.get("results", [])
+        last_row_id = result.get("meta", {}).get("last_row_id")
+        lastrowid = int(last_row_id) if last_row_id else None
+        return D1Cursor(rows or [], lastrowid)
+
+    def execute(self, query, parameters=()):
+        statement = self._database.prepare(query)
+        if parameters:
+            statement = statement.bind(*parameters)
+        result = self._run_sync(statement.all())
+        return self._cursor_from_result(result)
+
+    def executemany(self, query, parameters):
+        statements = [
+            self._database.prepare(query).bind(*values)
+            for values in parameters
+        ]
+        if not statements:
+            return D1Cursor([])
+        results = self._run_sync(self._database.batch(statements))
+        return self._cursor_from_result(results[-1])
+
+    def commit(self):
+        # D1 statements commit individually; batch() is transactional.
+        return None
+
+    def close(self):
+        return None
+
+
 def connect_database():
+    if CLOUDFLARE_WORKERS:
+        d1 = get_d1_binding()
+        if d1 is None:
+            raise RuntimeError("Bind a Cloudflare D1 database as DB.")
+        return D1Connection(d1)
+
     database_url = get_runtime_setting("DATABASE_URL")
-    hyperdrive = get_hyperdrive_binding()
-    if database_url or hyperdrive:
+    if database_url:
         import psycopg
         from psycopg.rows import dict_row
 
-        if database_url:
-            connection = psycopg.connect(
-                database_url,
-                prepare_threshold=None,
-                row_factory=dict_row,
-            )
-        else:
-            connection = psycopg.connect(
-                host=hyperdrive.host,
-                port=int(hyperdrive.port),
-                user=hyperdrive.user,
-                password=hyperdrive.password,
-                dbname=hyperdrive.database,
-                sslmode="disable",
-                prepare_threshold=None,
-                row_factory=dict_row,
-            )
+        connection = psycopg.connect(
+            database_url,
+            prepare_threshold=None,
+            row_factory=dict_row,
+        )
         connection.execute("SET search_path TO timetable, public")
         return PostgresConnection(connection)
-    if CLOUDFLARE_WORKERS:
-        raise RuntimeError("Bind a Supabase PostgreSQL database as HYPERDRIVE.")
     if os.environ.get("VERCEL") == "1":
         raise RuntimeError("Set DATABASE_URL to the Supabase PostgreSQL connection string.")
 
@@ -219,7 +265,7 @@ def get_db():
     db = getattr(g, "_database", None)
     if db is None:
         db = connect_database()
-        if not uses_postgres():
+        if not uses_postgres() and not uses_d1():
             db.row_factory = sqlite3.Row
         g._database = db
     return db
@@ -233,6 +279,25 @@ def close_db(exception):
 
 
 def init_db():
+    if CLOUDFLARE_WORKERS:
+        if not uses_d1():
+            raise RuntimeError("Bind a Cloudflare D1 database as DB.")
+        db = connect_database()
+        try:
+            row = db.execute(
+                "SELECT name FROM sqlite_master WHERE type = ? AND name = ?",
+                ("table", "schools"),
+            ).fetchone()
+            if row is None:
+                raise RuntimeError(
+                    "Cloudflare D1 schema is missing. Apply the migrations in "
+                    "cloudflare/migrations before deploying the Worker."
+                )
+        finally:
+            db.close()
+        seed_plans()
+        return
+
     if uses_postgres():
         db = connect_database()
         try:
@@ -663,7 +728,12 @@ def record_global_activity(db, school_id, activity_type, description):
 @app.route("/api/health", methods=["GET"])
 def health_check():
     get_db().execute("SELECT 1").fetchone()
-    database = "Supabase PostgreSQL" if uses_postgres() else DB_PATH
+    if uses_d1():
+        database = "Cloudflare D1"
+    elif uses_postgres():
+        database = "Supabase PostgreSQL"
+    else:
+        database = DB_PATH
     return jsonify({"status": "ok", "database": database})
 
 

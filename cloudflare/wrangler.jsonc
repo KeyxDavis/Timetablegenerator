@@ -13,10 +13,12 @@
     "binding": "ASSETS",
     "run_worker_first": true
   },
-  "hyperdrive": [
+  "d1_databases": [
     {
-      "binding": "HYPERDRIVE",
-      "id": "00000000000000000000000000000000"
+      "binding": "DB",
+      "database_name": "school-timetable-generator",
+      "database_id": "837eeb5a-79b7-42d0-aa5b-70774307d19d",
+      "migrations_dir": "migrations"
     }
   ]
 }

@@ -23,26 +23,29 @@ class CloudflareWorkerTests(unittest.TestCase):
                 "worker-secret",
             )
 
-    def test_hyperdrive_binding_connects_to_postgres(self):
-        hyperdrive = SimpleNamespace(
-            host="db.example.test",
-            port="5432",
-            user="db-user",
-            password="db-password",
-            database="school",
-        )
-        worker_environment = SimpleNamespace(HYPERDRIVE=hyperdrive)
-        connection = Mock()
-        psycopg = Mock()
-        psycopg.connect.return_value = connection
-        rows = types.ModuleType("psycopg.rows")
-        rows.dict_row = object()
+    def test_d1_binding_connects_and_returns_python_rows(self):
+        d1_result = {
+            "results": [{"id": 7, "name": "Demo"}],
+            "meta": {"last_row_id": 7},
+        }
+        statement = Mock()
+        statement.bind.return_value = statement
+        statement.all.return_value = d1_result
+        d1 = Mock()
+        d1.prepare.return_value = statement
+        worker_environment = SimpleNamespace(DB=d1)
+        ffi = types.ModuleType("pyodide.ffi")
+        ffi.run_sync = lambda promise: promise
+        pyodide = types.ModuleType("pyodide")
+        pyodide.ffi = ffi
 
         with (
-            patch.dict(os.environ, {"DATABASE_URL": ""}),
             patch.dict(
                 sys.modules,
-                {"psycopg": psycopg, "psycopg.rows": rows},
+                {
+                    "pyodide": pyodide,
+                    "pyodide.ffi": ffi,
+                },
             ),
             patch.object(school_saas_backend, "CLOUDFLARE_WORKERS", True),
             school_saas_backend.app.test_request_context(
@@ -50,31 +53,54 @@ class CloudflareWorkerTests(unittest.TestCase):
                 environ_overrides={"workers.env": worker_environment},
             ),
         ):
-            result = school_saas_backend.connect_database()
+            connection = school_saas_backend.connect_database()
+            cursor = connection.execute(
+                "SELECT id, name FROM schools WHERE id = ?",
+                (7,),
+            )
 
-        self.assertIsInstance(result, school_saas_backend.PostgresConnection)
-        psycopg.connect.assert_called_once_with(
-            host="db.example.test",
-            port=5432,
-            user="db-user",
-            password="db-password",
-            dbname="school",
-            sslmode="disable",
-            prepare_threshold=None,
-            row_factory=rows.dict_row,
-        )
-        connection.execute.assert_called_once_with(
-            "SET search_path TO timetable, public"
-        )
+        self.assertIsInstance(connection, school_saas_backend.D1Connection)
+        self.assertEqual(cursor.fetchone(), {"id": 7, "name": "Demo"})
+        self.assertEqual(cursor.lastrowid, 7)
+        d1.prepare.assert_called_once_with("SELECT id, name FROM schools WHERE id = ?")
+        statement.bind.assert_called_once_with(7)
 
-    def test_worker_api_initializes_postgres_once(self):
+    def test_d1_executemany_uses_transactional_batch(self):
+        result = {"results": [], "meta": {"last_row_id": 12}}
+        statement = Mock()
+        statement.bind.return_value = statement
+        d1 = Mock()
+        d1.prepare.return_value = statement
+        d1.batch.return_value = [result]
+        ffi = types.ModuleType("pyodide.ffi")
+        ffi.run_sync = lambda promise: promise
+        pyodide = types.ModuleType("pyodide")
+        pyodide.ffi = ffi
+
+        with patch.dict(
+            sys.modules,
+            {
+                "pyodide": pyodide,
+                "pyodide.ffi": ffi,
+            },
+        ):
+            cursor = school_saas_backend.D1Connection(d1).executemany(
+                "INSERT INTO plans (code) VALUES (?)",
+                [("starter",), ("premium",)],
+            )
+
+        self.assertEqual(cursor.lastrowid, 12)
+        self.assertEqual(d1.prepare.call_count, 2)
+        d1.batch.assert_called_once_with([statement, statement])
+
+    def test_worker_api_initializes_d1_once(self):
         cursor = Mock()
         cursor.fetchone.return_value = {"ok": 1}
         database = Mock()
         database.execute.return_value = cursor
         worker_environment = SimpleNamespace(
             SECRET_KEY="worker-secret",
-            HYPERDRIVE=object(),
+            DB=object(),
         )
 
         with (
@@ -93,11 +119,11 @@ class CloudflareWorkerTests(unittest.TestCase):
                 environ_overrides={"workers.env": worker_environment},
             )
 
-        self.assertEqual(first_response.json["database"], "Supabase PostgreSQL")
+        self.assertEqual(first_response.json["database"], "Cloudflare D1")
         self.assertEqual(second_response.status_code, 200)
         initialize_database.assert_called_once_with()
 
-    def test_worker_requires_hyperdrive_instead_of_local_sqlite(self):
+    def test_worker_requires_d1_instead_of_local_sqlite(self):
         worker_environment = SimpleNamespace()
 
         with (
@@ -109,10 +135,32 @@ class CloudflareWorkerTests(unittest.TestCase):
             ),
             self.assertRaisesRegex(
                 RuntimeError,
-                "Bind a Supabase PostgreSQL database as HYPERDRIVE",
+                "Bind a Cloudflare D1 database as DB",
             ),
         ):
             school_saas_backend.connect_database()
+
+    def test_worker_rejects_missing_d1_schema(self):
+        database = Mock()
+        database.execute.return_value.fetchone.return_value = None
+        worker_environment = SimpleNamespace(DB=object())
+
+        with (
+            patch.object(school_saas_backend, "CLOUDFLARE_WORKERS", True),
+            patch.object(
+                school_saas_backend,
+                "connect_database",
+                return_value=database,
+            ),
+            school_saas_backend.app.test_request_context(
+                "/api/health",
+                environ_overrides={"workers.env": worker_environment},
+            ),
+            self.assertRaisesRegex(RuntimeError, "Cloudflare D1 schema is missing"),
+        ):
+            school_saas_backend.init_db()
+
+        database.close.assert_called_once_with()
 
     def test_worker_session_signing_uses_bound_secret(self):
         worker_environment = SimpleNamespace(SECRET_KEY="worker-secret")
