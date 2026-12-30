@@ -18,7 +18,6 @@ def main() -> int:
         "--target",
         choices=(
             "local",
-            "vercel",
             "azure-netlify",
             "netlify-cloudflare",
             "cloudflare",
@@ -48,7 +47,7 @@ def main() -> int:
             )
         if not worker_entrypoint.is_file():
             problems.append("Cloudflare Worker entrypoint is missing")
-    elif args.target in ("vercel", "azure-netlify"):
+    elif args.target == "azure-netlify":
         supabase_migration = (
             BASE_DIR
             / "supabase"

@@ -254,8 +254,6 @@ def connect_database():
         )
         connection.execute("SET search_path TO timetable, public")
         return PostgresConnection(connection)
-    if os.environ.get("VERCEL") == "1":
-        raise RuntimeError("Set DATABASE_URL to the Supabase PostgreSQL connection string.")
 
     os.makedirs(os.path.dirname(os.path.abspath(DB_PATH)), exist_ok=True)
     return sqlite3.connect(DB_PATH)

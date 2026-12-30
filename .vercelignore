@@ -1,9 +1,0 @@
-*.db
-.school_saas_secret
-.env*
-.venv/
-__pycache__/
-supabase/
-README.md
-.gitignore
-.vercelignore

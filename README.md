@@ -29,7 +29,7 @@ Before deployment, copy `.env.example` and fill in only the values for your chos
 py deployment_check.py --target local
 ```
 
-For Vercel or Azure/Netlify, use `py deployment_check.py --target vercel` or `py deployment_check.py --target azure-netlify` after setting the host environment variables. For Cloudflare D1, use `py deployment_check.py --target cloudflare` after creating the database and updating its ID. To use Netlify as the frontend with a Cloudflare D1 backend, use `py deployment_check.py --target netlify-cloudflare`. These checks verify local configuration only; they cannot create databases or host secrets for you.
+For Azure/Netlify, use `py deployment_check.py --target azure-netlify` after setting the host environment variables. For Cloudflare D1, use `py deployment_check.py --target cloudflare` after creating the database and updating its ID. To use Netlify as the frontend with a Cloudflare D1 backend, use `py deployment_check.py --target netlify-cloudflare`. These checks verify local configuration only; they cannot create databases or host secrets for you.
 
 The launcher opens [http://127.0.0.1:5000](http://127.0.0.1:5000). Alternatively, run `py school_saas_backend.py` to start the same Flask app without automatically opening a browser. Do not use `py -m http.server` or open `index.html` directly; the frontend and API must be served from Flask. Use `py time_table_generator.py --desktop` only for the legacy desktop interface.
 
@@ -55,41 +55,45 @@ For an internet-facing deployment, host this Flask app on a Python-capable serve
 
 Cloudflare Workers can run the Flask API, serve the existing frontend, and store application data in Cloudflare D1. This deployment does not use Supabase or Hyperdrive. Timetable schedules remain in each user's browser storage; D1 stores school accounts, subscription requests, and builder activity.
 
-1. From the `cloudflare/` directory, create a D1 database:
+The frontend and API are deployed together as one Worker. D1 is a separate persistent Cloudflare resource; it cannot safely be bundled into a static site or Worker upload. Netlify is not needed for this deployment.
+
+One-time setup:
+
+1. Install [uv](https://docs.astral.sh/uv/) and Node.js, then authenticate Wrangler with `npx wrangler login`.
+2. Ensure `cloudflare/wrangler.jsonc` points to a D1 database in your Cloudflare account. If you need a new database, create it from `cloudflare/` with `npx wrangler d1 create school-timetable-generator` and put its returned ID in that config.
+3. Add these Worker secrets in the Cloudflare dashboard, or run the following from `cloudflare/` and enter each value when prompted. Use a unique random signing key and strong builder credentials; do not commit them:
 
    ```powershell
-   npx wrangler d1 create school-timetable-generator
-   ```
-
-   Copy the returned database ID into `cloudflare/wrangler.jsonc`, replacing `REPLACE_WITH_D1_DATABASE_ID`.
-2. Apply the app's D1 schema migration to that database:
-
-   ```powershell
-   npx wrangler d1 migrations apply DB --remote
-   ```
-
-3. Add these Worker secrets in the Cloudflare dashboard, or run these from the `cloudflare/` directory and enter each value when prompted. Use a unique random signing key and strong builder credentials; do not commit them:
-
-   ```text
    uv run pywrangler secret put SECRET_KEY
    uv run pywrangler secret put BUILDER_ADMIN_EMAIL
    uv run pywrangler secret put BUILDER_ADMIN_PASSWORD
    ```
 
-4. Install [uv](https://docs.astral.sh/uv/) and Node.js. For local preview, copy `cloudflare/.dev.vars.example` to `cloudflare/.dev.vars` and replace its example values. From the repository root, run:
+For each deployment, run this single command from the repository root:
 
-   ```powershell
-   Set-Location cloudflare
-   uv sync
-   npx wrangler d1 migrations apply DB --local --config wrangler.local.jsonc
-   uv run pywrangler dev --config wrangler.local.jsonc
-   # For deployment, use the secrets already configured in Cloudflare:
-   uv run pywrangler deploy
-   ```
+```powershell
+.\deploy-cloudflare.ps1
+```
 
-5. Run `py deployment_check.py --target cloudflare` from the repository root, then verify the deployed Worker URL's `/api/health` endpoint returns JSON with `status: ok` and `database: Cloudflare D1`. The first API request checks that the D1 migration was applied and seeds the app's plan records.
+The script checks the deployment config and Cloudflare login, synchronizes Worker dependencies, applies pending D1 migrations, and deploys the Worker. Verify the deployed Worker URL's `/api/health` endpoint returns JSON with `status: ok` and `database: Cloudflare D1`. The first API request checks the schema and seeds the app's plan records.
 
-The Wrangler asset rules include only the root `index.html`; application source, local databases, secrets, and repository files are not published as static assets. The Cloudflare Worker project is isolated under `cloudflare/` because PyWrangler cannot build alongside the existing root `requirements.txt`. Local development with `py time_table_generator.py` and the existing Vercel/Azure deployment paths remain available.
+#### Automatic deploys from GitHub
+
+To deploy on every push to `main`, use these settings on the connected `timetablegenerator` Worker (**Settings > Build**):
+
+| Setting | Value |
+|---|---|
+| Root directory | `cloudflare` |
+| Build command | *(empty)* |
+| Deploy command | `uv run pywrangler deploy` |
+| Build variable | `SKIP_DEPENDENCY_INSTALL` = `1` |
+| Branch control | **Enable Preview Builds** off |
+
+The Worker name in `cloudflare/wrangler.jsonc` must match the connected Worker. Automatic deploys do not apply D1 migrations; run `npx wrangler d1 migrations apply DB --remote` from `cloudflare/` first when a migration is added.
+
+For local preview, copy `cloudflare/.dev.vars.example` to `cloudflare/.dev.vars`, replace its example values, then run `uv sync`, `npx wrangler d1 migrations apply DB --local --config wrangler.local.jsonc`, and `uv run pywrangler dev --config wrangler.local.jsonc` from `cloudflare/`.
+
+The Wrangler asset rules include only the root `index.html`; application source, local databases, secrets, and repository files are not published as static assets. The Cloudflare Worker project is isolated under `cloudflare/` because PyWrangler cannot build alongside the existing root `requirements.txt`. Local development with `py time_table_generator.py` and the existing Azure deployment path remain available.
 
 ### Azure App Service (Linux)
 
@@ -135,20 +139,3 @@ Netlify serves the static frontend; it does not run this Flask application. You 
 5. Verify `https://<your-netlify-site>/api/health` returns `status: ok` and the database name for your backend (`Cloudflare D1` or `Supabase PostgreSQL`). Then test school sign-in, builder sign-in, and data changes.
 
 API responses include `Cache-Control: no-store` so personalized school and builder data is not cached by the proxy. The Netlify API target is a public hostname, not a secret; database credentials and signing keys belong only in Azure App Service settings.
-
-### Deploying from GitHub to Vercel with Supabase
-
-Vercel runs Flask as a Python Function, so the existing `wsgi.py` is the app entry point. Production data must use Supabase PostgreSQL; Vercel's function filesystem is not persistent, so do not deploy with the local SQLite database.
-
-1. In Supabase, run [`supabase/migrations/20261116170000_timetable_app_schema.sql`](./supabase/migrations/20261116170000_timetable_app_schema.sql) in the SQL Editor. This creates the app's tables in the private `timetable` schema, separate from the existing public Supabase tables.
-2. Push this repository to GitHub and import it from [Vercel](https://vercel.com/new). Use the repository root and let Vercel detect the Flask app; no build command or output directory is needed.
-3. In Vercel Project Settings, add these environment variables for Preview and Production:
-   - `DATABASE_URL` — the Supabase PostgreSQL connection string. Use the Supabase pooler connection string for serverless deployments; keep it secret.
-   - `SECRET_KEY` — a long random secret, kept out of GitHub.
-   - `FLASK_ENV=production`
-   - `SESSION_COOKIE_SECURE=true`
-   - `BUILDER_ADMIN_EMAIL` and `BUILDER_ADMIN_PASSWORD`
-4. Deploy and verify `https://<your-project>.vercel.app/api/health` returns `status: ok` and `database: Supabase PostgreSQL`.
-
-Vercel deploys GitHub pushes automatically. The application database stays in Supabase; files under `supabase/functions/` are Supabase Edge Functions and are not deployed by Vercel. Timetable schedules remain in each user's browser storage and do not synchronize across devices.
-# Timetablegenerator
