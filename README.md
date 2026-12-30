@@ -55,39 +55,29 @@ For an internet-facing deployment, host this Flask app on a Python-capable serve
 
 Cloudflare Workers can run the Flask API, serve the existing frontend, and store application data in Cloudflare D1. This deployment does not use Supabase or Hyperdrive. Timetable schedules remain in each user's browser storage; D1 stores school accounts, subscription requests, and builder activity.
 
-1. From the `cloudflare/` directory, create a D1 database:
+The frontend and API are deployed together as one Worker. D1 is a separate persistent Cloudflare resource; it cannot safely be bundled into a static site or Worker upload. Netlify is not needed for this deployment.
+
+One-time setup:
+
+1. Install [uv](https://docs.astral.sh/uv/) and Node.js, then authenticate Wrangler with `npx wrangler login`.
+2. Ensure `cloudflare/wrangler.jsonc` points to a D1 database in your Cloudflare account. If you need a new database, create it from `cloudflare/` with `npx wrangler d1 create school-timetable-generator` and put its returned ID in that config.
+3. Add these Worker secrets in the Cloudflare dashboard, or run the following from `cloudflare/` and enter each value when prompted. Use a unique random signing key and strong builder credentials; do not commit them:
 
    ```powershell
-   npx wrangler d1 create school-timetable-generator
-   ```
-
-   Copy the returned database ID into `cloudflare/wrangler.jsonc`, replacing `REPLACE_WITH_D1_DATABASE_ID`.
-2. Apply the app's D1 schema migration to that database:
-
-   ```powershell
-   npx wrangler d1 migrations apply <D1_DATABASE_ID> --remote
-   ```
-
-3. Add these Worker secrets in the Cloudflare dashboard, or run these from the `cloudflare/` directory and enter each value when prompted. Use a unique random signing key and strong builder credentials; do not commit them:
-
-   ```text
    uv run pywrangler secret put SECRET_KEY
    uv run pywrangler secret put BUILDER_ADMIN_EMAIL
    uv run pywrangler secret put BUILDER_ADMIN_PASSWORD
    ```
 
-4. Install [uv](https://docs.astral.sh/uv/) and Node.js. For local preview, copy `cloudflare/.dev.vars.example` to `cloudflare/.dev.vars` and replace its example values. From the repository root, run:
+For each deployment, run this single command from the repository root:
 
-   ```powershell
-   Set-Location cloudflare
-   uv sync
-   npx wrangler d1 migrations apply 00000000-0000-0000-0000-000000000001 --local --config wrangler.local.jsonc
-   uv run pywrangler dev --config wrangler.local.jsonc
-   # For deployment, use the secrets already configured in Cloudflare:
-   uv run pywrangler deploy
-   ```
+```powershell
+.\deploy-cloudflare.ps1
+```
 
-5. Run `py deployment_check.py --target cloudflare` from the repository root, then verify the deployed Worker URL's `/api/health` endpoint returns JSON with `status: ok` and `database: Cloudflare D1`. The first API request checks that the D1 migration was applied and seeds the app's plan records.
+The script checks the deployment config and Cloudflare login, synchronizes Worker dependencies, applies pending D1 migrations, and deploys the Worker. Verify the deployed Worker URL's `/api/health` endpoint returns JSON with `status: ok` and `database: Cloudflare D1`. The first API request checks the schema and seeds the app's plan records.
+
+For local preview, copy `cloudflare/.dev.vars.example` to `cloudflare/.dev.vars`, replace its example values, then run `uv sync`, `npx wrangler d1 migrations apply 00000000-0000-0000-0000-000000000001 --local --config wrangler.local.jsonc`, and `uv run pywrangler dev --config wrangler.local.jsonc` from `cloudflare/`.
 
 The Wrangler asset rules include only the root `index.html`; application source, local databases, secrets, and repository files are not published as static assets. The Cloudflare Worker project is isolated under `cloudflare/` because PyWrangler cannot build alongside the existing root `requirements.txt`. Local development with `py time_table_generator.py` and the existing Vercel/Azure deployment paths remain available.
 
