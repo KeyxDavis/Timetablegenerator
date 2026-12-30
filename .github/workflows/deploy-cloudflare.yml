@@ -1,0 +1,101 @@
+name: Deploy to Cloudflare
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [cloudflare-fixes]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-cloudflare
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      CLOUDFLARE_ACCOUNT_ID: 33609f0baccee95db6f1445f30fd0f82
+      WRANGLER_SEND_METRICS: "false"
+    defaults:
+      run:
+        shell: bash
+        working-directory: cloudflare
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check that the repository secrets are set
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          BUILDER_ADMIN_EMAIL: ${{ secrets.BUILDER_ADMIN_EMAIL }}
+          BUILDER_ADMIN_PASSWORD: ${{ secrets.BUILDER_ADMIN_PASSWORD }}
+        run: |
+          missing=0
+          for name in CLOUDFLARE_API_TOKEN BUILDER_ADMIN_EMAIL BUILDER_ADMIN_PASSWORD; do
+            if [ -z "${!name}" ]; then
+              echo "::error::Missing repository secret: $name"
+              missing=1
+            fi
+          done
+          exit $missing
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install -q uv -r ../requirements.txt
+          uv sync
+
+      - name: Run tests
+        working-directory: .
+        run: python -m unittest discover -s tests
+
+      - name: Apply D1 migrations
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: npx --yes wrangler d1 migrations apply DB --remote
+
+      - name: Deploy the Worker
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: uv run pywrangler deploy 2>&1 | tee /tmp/deploy.log
+
+      - name: Set Worker secrets
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          BUILDER_ADMIN_EMAIL: ${{ secrets.BUILDER_ADMIN_EMAIL }}
+          BUILDER_ADMIN_PASSWORD: ${{ secrets.BUILDER_ADMIN_PASSWORD }}
+        run: |
+          existing=$(npx --yes wrangler secret list --format json)
+          # Replacing SECRET_KEY locks out every school, so only create it once.
+          if ! grep -q '"SECRET_KEY"' <<< "$existing"; then
+            python -c "import secrets; print(secrets.token_urlsafe(48), end='')" \
+              | npx --yes wrangler secret put SECRET_KEY
+          fi
+          printf '%s' "$BUILDER_ADMIN_EMAIL" | npx --yes wrangler secret put BUILDER_ADMIN_EMAIL
+          printf '%s' "$BUILDER_ADMIN_PASSWORD" | npx --yes wrangler secret put BUILDER_ADMIN_PASSWORD
+
+      - name: Check the live site
+        run: |
+          url=$(grep -oE 'https://[A-Za-z0-9.-]+\.workers\.dev' /tmp/deploy.log | head -1 || true)
+          if [ -z "$url" ]; then
+            echo "::error::Deployed, but no workers.dev address was found in the output."
+            exit 1
+          fi
+          echo "Live address: $url" | tee -a "$GITHUB_STEP_SUMMARY"
+          for attempt in $(seq 1 12); do
+            body=$(curl -sS -m 30 "$url/api/health" || true)
+            echo "$body" | head -c 300; echo
+            if grep -q 'Cloudflare D1' <<< "$body"; then
+              curl -fsS -m 30 "$url/api/plans" > /dev/null
+              curl -fsS -m 30 "$url/" | grep -i '<title>' > /dev/null
+              echo "Site, API and database are responding." | tee -a "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "::error::The site did not pass its health check."
+          exit 1
