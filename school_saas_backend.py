@@ -822,7 +822,9 @@ def create_anonymous_school():
     )
     school_id = school_cursor.lastrowid
     email = f"anonymous-{uuid.uuid4().hex}@anonymous.local"
-    password_hash = generate_password_hash(secrets.token_urlsafe(32))
+    # Anonymous schools never sign in with a password, so store an unusable hash.
+    # This also avoids hashlib.scrypt, which Cloudflare Python Workers do not provide.
+    password_hash = "!"
     user_cursor = db.execute(
         """
         INSERT INTO users (school_id, email, password_hash, full_name, role)
@@ -1334,8 +1336,8 @@ def update_school_profile():
             image_bytes = base64.b64decode(match.group(2), validate=True)
         except (binascii.Error, ValueError):
             return jsonify({"error": "The school logo file is invalid."}), 400
-        if not image_bytes or len(image_bytes) > 2 * 1024 * 1024:
-            return jsonify({"error": "The school logo must be no larger than 2 MB."}), 400
+        if not image_bytes or len(image_bytes) > 1_400_000:
+            return jsonify({"error": "The school logo must be no larger than 1.4 MB."}), 400
         mime_type = match.group(1)
         valid_signature = (
             mime_type == "image/png" and image_bytes.startswith(b"\x89PNG\r\n\x1a\n")
@@ -1937,7 +1939,7 @@ def method_not_allowed(error):
 
 @app.errorhandler(413)
 def request_too_large(error):
-    return jsonify({"error": "The uploaded logo must be no larger than 2 MB."}), 413
+    return jsonify({"error": "The uploaded logo must be no larger than 1.4 MB."}), 413
 
 
 if __name__ == "__main__":

@@ -37,7 +37,7 @@ The backend creates `school_saas.db` and a local session-signing key on first ru
 
 ## School setup and timetables
 
-Schools can open a fixed sample timetable demo without an account. The demo cannot generate or edit timetables and does not include quality settings or the assistant. An active subscription is required to enter the full app. Subscribers can add their school name and PNG, JPG, or WebP logo (up to 2 MB) from **School profile**, select a country and classes, configure school hours, and generate timetables. During timetable setup, they can mark subjects as eligible for double periods and set a daily limit per class. Selected subjects are rotated across teaching days and placed in two adjacent teaching periods, without a break between them. Timetables and schedule settings remain in that browser's local storage; they are not synchronized between devices.
+Schools can open a fixed sample timetable demo without an account. The demo cannot generate or edit timetables and does not include quality settings or the assistant. An active subscription is required to enter the full app. Subscribers can add their school name and PNG, JPG, or WebP logo (up to 1.4 MB) from **School profile**, select a country and classes, configure school hours, and generate timetables. During timetable setup, they can mark subjects as eligible for double periods and set a daily limit per class. Selected subjects are rotated across teaching days and placed in two adjacent teaching periods, without a break between them. Timetables and schedule settings remain in that browser's local storage; they are not synchronized between devices.
 
 ## Subscription requests and builder dashboard
 
@@ -65,7 +65,7 @@ Cloudflare Workers can run the Flask API, serve the existing frontend, and store
 2. Apply the app's D1 schema migration to that database:
 
    ```powershell
-   npx wrangler d1 migrations apply <D1_DATABASE_ID> --remote
+   npx wrangler d1 migrations apply DB --remote
    ```
 
 3. Add these Worker secrets in the Cloudflare dashboard, or run these from the `cloudflare/` directory and enter each value when prompted. Use a unique random signing key and strong builder credentials; do not commit them:
@@ -81,7 +81,7 @@ Cloudflare Workers can run the Flask API, serve the existing frontend, and store
    ```powershell
    Set-Location cloudflare
    uv sync
-   npx wrangler d1 migrations apply 00000000-0000-0000-0000-000000000001 --local --config wrangler.local.jsonc
+   npx wrangler d1 migrations apply DB --local --config wrangler.local.jsonc
    uv run pywrangler dev --config wrangler.local.jsonc
    # For deployment, use the secrets already configured in Cloudflare:
    uv run pywrangler deploy

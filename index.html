@@ -2429,7 +2429,7 @@
                 <div class="form-group">
                     <label class="form-label" for="schoolLogoInput">School logo</label>
                     <input class="form-control" id="schoolLogoInput" type="file" accept="image/png,image/jpeg,image/webp" required>
-                    <small class="form-text">PNG, JPG or WebP. Maximum file size: 2 MB.</small>
+                    <small class="form-text">PNG, JPG or WebP. Maximum file size: 1.4 MB.</small>
                     <img id="schoolLogoPreview" class="logo-preview" alt="School logo preview" hidden>
                 </div>
                 <p class="access-message" id="schoolProfileMessage" role="status" aria-live="polite"></p>
@@ -4508,8 +4508,8 @@
                 preview.hidden = true;
                 return;
             }
-            if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type) || file.size > 2097152) {
-                document.getElementById('schoolProfileMessage').textContent = 'Choose a PNG, JPG or WebP image no larger than 2 MB.';
+            if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type) || file.size > 1400000) {
+                document.getElementById('schoolProfileMessage').textContent = 'Choose a PNG, JPG or WebP image no larger than 1.4 MB.';
                 input.value = '';
                 preview.hidden = true;
                 return;
@@ -4541,8 +4541,8 @@
                 message.textContent = 'Choose a school logo to continue.';
                 return;
             }
-            if (file && (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type) || file.size > 2097152)) {
-                message.textContent = 'Choose a PNG, JPG or WebP image no larger than 2 MB.';
+            if (file && (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type) || file.size > 1400000)) {
+                message.textContent = 'Choose a PNG, JPG or WebP image no larger than 1.4 MB.';
                 return;
             }
 
